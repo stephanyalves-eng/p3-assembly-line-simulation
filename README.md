@@ -33,6 +33,18 @@ Current balance (mean minutes per panel, checked in `tests/test_line.py`):
 | Value-added ratio (headline: excludes kitting, tests, inspection and packing) | 4.0% |
 | Processing time / lead time | 4.9% |
 
+### Takt and balancing
+
+[reports/balancing.md](reports/balancing.md) computes takt from 315 available hours per month: 112.5 min per panel at 42 aircraft and 100.5 min at 47. The theoretical minimum is 5 stations at both rates. The current balance has its largest station at 104 min, so it cannot meet the 47-aircraft takt on mean times alone. The Ranked Positional Weight heuristic (`src/balancing.py`) keeps 5 stations and brings the largest station to 97 min:
+
+| Measure | Current | RPW proposal |
+|---|---|---|
+| Largest station time (min) | 104 | 97 |
+| Balance efficiency (vs largest station time) | 87.9% | 94.2% |
+| Smoothness index | 34.0 | 25.1 |
+
+These figures use mean task times only; failures, rework and variability come in with the simulation.
+
 ## Limitations
 
 ## How to run
