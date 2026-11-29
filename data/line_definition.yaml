@@ -1,0 +1,57 @@
+# Line definition for the assembly line simulation.
+#
+# ILLUSTRATIVE DATA. The line, its tasks, times, failure and rework figures are
+# fictional. They were designed for this portfolio project to show the method and
+# do not describe any real company's line. The only public figure is the aircraft
+# rate (42 -> 47 per month), taken from Boeing's Q2 2026 10-Q; see data/README.md.
+#
+# Product: electrical distribution panel, a subassembly fitted 4 times per aircraft.
+# Units: all times in minutes. MTBF and MTTR are in minutes of station operating time.
+# Task standard deviation: 10% of the mean for assembly, testing and packing tasks;
+# 20% for harness routing and crimping (T12 to T15), the most operator-dependent work.
+
+calendar:
+  working_days_per_month: 21
+  shifts_per_day: 2
+  net_hours_per_shift: 7.5
+
+demand:
+  units_per_aircraft: 4
+  aircraft_per_month: [42, 47]
+
+# Stations in flow order. The current (as-is) assignment of tasks is in tasks[].station.
+# Rework: defects made at a station are found at the S5 tests and the unit returns
+# to that station to repeat its work. S5 is where defects are detected.
+stations:
+  - {id: S1, name: Enclosure and busbar, mtbf_min: 2400, mttr_min: 20, rework_rate: 0.005}
+  - {id: S2, name: Component mounting, mtbf_min: 1800, mttr_min: 30, rework_rate: 0.010}
+  - {id: S3, name: Main harness and crimping, mtbf_min: 900, mttr_min: 45, rework_rate: 0.020}
+  - {id: S4, name: Secondary harness and torque, mtbf_min: 1200, mttr_min: 30, rework_rate: 0.015}
+  - {id: S5, name: Test and final inspection, mtbf_min: 1500, mttr_min: 40, rework_rate: 0.0}
+
+tasks:
+  - {id: T01, name: Kit and check incoming parts, mean_min: 12, sd_min: 1.2, predecessors: [], station: S1}
+  - {id: T02, name: Prepare enclosure (deburr and clean), mean_min: 15, sd_min: 1.5, predecessors: [T01], station: S1}
+  - {id: T03, name: Install grounding studs, mean_min: 10, sd_min: 1.0, predecessors: [T02], station: S1}
+  - {id: T04, name: Mount DIN rails and cable ducts, mean_min: 18, sd_min: 1.8, predecessors: [T02], station: S1}
+  - {id: T05, name: Install main busbar, mean_min: 25, sd_min: 2.5, predecessors: [T03], station: S1}
+  - {id: T06, name: Install circuit breakers, mean_min: 30, sd_min: 3.0, predecessors: [T04], station: S2}
+  - {id: T07, name: Install relays, mean_min: 22, sd_min: 2.2, predecessors: [T04], station: S2}
+  - {id: T08, name: Install contactors, mean_min: 20, sd_min: 2.0, predecessors: [T04], station: S2}
+  - {id: T09, name: Install terminal blocks, mean_min: 16, sd_min: 1.6, predecessors: [T04], station: S2}
+  - {id: T10, name: Install front panel connectors, mean_min: 24, sd_min: 2.4, predecessors: [T02], station: S3}
+  - {id: T11, name: Torque busbar connections, mean_min: 12, sd_min: 1.2, predecessors: [T05, T06], station: S3}
+  - {id: T12, name: Route main harness, mean_min: 36, sd_min: 7.2, predecessors: [T06, T07, T08, T09], station: S3}
+  - {id: T13, name: Route secondary harness, mean_min: 28, sd_min: 5.6, predecessors: [T10, T12], station: S4}
+  - {id: T14, name: Crimp and terminate main harness, mean_min: 32, sd_min: 6.4, predecessors: [T12], station: S3}
+  - {id: T15, name: Crimp and terminate secondary harness, mean_min: 26, sd_min: 5.2, predecessors: [T13], station: S4}
+  - {id: T16, name: Apply wire labels and sleeves, mean_min: 14, sd_min: 1.4, predecessors: [T14, T15], station: S4}
+  - {id: T17, name: Lace and tie harness bundles, mean_min: 18, sd_min: 1.8, predecessors: [T16], station: S4}
+  - {id: T18, name: Torque terminal screws, mean_min: 12, sd_min: 1.2, predecessors: [T11, T14], station: S4}
+  - {id: T19, name: Continuity test, mean_min: 15, sd_min: 1.5, predecessors: [T17, T18], station: S5}
+  - {id: T20, name: Insulation resistance (hipot) test, mean_min: 14, sd_min: 1.4, predecessors: [T19], station: S5}
+  - {id: T21, name: Functional test, mean_min: 22, sd_min: 2.2, predecessors: [T20], station: S5}
+  - {id: T22, name: Install covers, mean_min: 10, sd_min: 1.0, predecessors: [T21], station: S5}
+  - {id: T23, name: Apply identification plate and marking, mean_min: 6, sd_min: 0.6, predecessors: [T22], station: S5}
+  - {id: T24, name: Final visual inspection, mean_min: 12, sd_min: 1.2, predecessors: [T23], station: S5}
+  - {id: T25, name: Pack, mean_min: 8, sd_min: 0.8, predecessors: [T24], station: S5}
