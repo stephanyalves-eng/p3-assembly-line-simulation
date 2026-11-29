@@ -4,4 +4,17 @@ Raw files live in `data/raw/` and are never committed. Processed outputs go to `
 
 | Dataset | Source | Link | Extraction date | License |
 |---------|--------|------|-----------------|---------|
-|         |        |      |                 |         |
+| 737 rate transition, 42 to 47 aircraft per month (demand anchor only) | Boeing Form 10-Q, Q2 2026 (SEC EDGAR) | [ba-20260630.htm](https://www.sec.gov/Archives/edgar/data/0000012927/000162828026050038/ba-20260630.htm) | Not extracted; the two rate figures are cited | Public filing |
+| `line_definition.yaml`: tasks, times, precedence, MTBF, MTTR, rework | Illustrative dataset written for this project | [line_definition.yaml](line_definition.yaml) | Not applicable (authored) | MIT, as the repository |
+
+## Line definition (illustrative)
+
+`line_definition.yaml` describes a **fictional** subassembly line for an electrical distribution panel, fitted 4 times per aircraft. It does not describe any real company's line. Only the aircraft rates come from a public source.
+
+- **Calendar:** 21 working days, 2 shifts of 7.5 net hours per month (315 hours).
+- **Demand:** 4 panels per aircraft, so 168 panels per month at 42 aircraft and 188 at 47.
+- **Tasks:** 25 tasks with mean time, standard deviation and immediate predecessors. The standard deviation is 10% of the mean, except harness routing and crimping (T12 to T15), where it is 20%.
+- **Stations:** 5 stations in flow order, each with MTBF and MTTR (minutes of operating time) and a rework rate. Defects are found at the S5 tests and the unit returns to the station that caused them. S5 has no rework rate of its own.
+- **Current assignment:** each task's `station` field is the as-is balance that the balancing and simulation stages start from.
+
+`src/line.py` loads the file and rejects it if the precedence graph has a cycle, a predecessor or station is unknown, a task sits in an earlier station than one of its predecessors, a station has no tasks, or a time or rate is out of range.
