@@ -1,0 +1,33 @@
+# Current-state value stream map inputs.
+#
+# ILLUSTRATIVE DATA, like data/line_definition.yaml: a fictional snapshot count of
+# inventory on the line ("walk the line"), staffing and information flow. Cycle times,
+# availability and rework come from data/line_definition.yaml and are not repeated here.
+
+# Inventory days are computed at the current rate.
+demand_rate_aircraft_per_month: 42
+
+operators_per_station_per_shift: {S1: 1, S2: 1, S3: 1, S4: 1, S5: 1}
+
+# Units counted at each inventory point, in flow order.
+inventory_units:
+  raw_kits: 40        # kitted material waiting before S1
+  S1-S2: 6
+  S2-S3: 10           # queue in front of the bottleneck
+  S3-S4: 3
+  S4-S5: 4
+  finished_goods: 16  # panels waiting for shipment to final assembly
+
+# Tasks that are needed but add no value to the panel. Everything else is value-added.
+necessary_non_value_added_tasks:
+  - T01  # kit and check incoming parts
+  - T19  # continuity test
+  - T20  # insulation resistance (hipot) test
+  - T21  # functional test
+  - T24  # final visual inspection
+  - T25  # pack
+
+information_flow:
+  customer: Final assembly line sends a monthly forecast and a weekly schedule
+  production_control: MRP; releases kits to S1 on a daily schedule (push)
+  supplier: Weekly order from production control, weekly delivery of component kits
