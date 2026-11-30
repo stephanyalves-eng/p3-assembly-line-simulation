@@ -1,5 +1,7 @@
 # Assembly line simulation for rate ramp-up
 
+![Assembly line simulation for rate ramp-up](docs/media/banner-github-1280x640.png)
+
 Technical design and backlog map: [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
 
 **Status: v1.0.** Case study: [docs/CASE_STUDY.md](docs/CASE_STUDY.md). One-page A3: [reports/A3.pdf](reports/A3.pdf).
@@ -175,6 +177,7 @@ python -m src.costs        # cost per additional unit (instant)
 python -m src.oee          # OEE, loss Pareto, TOC (about 30 s)
 python -m src.a3           # A3 text and PDF (instant; needs IBM Plex installed)
 python -m src.case_study   # docs/CASE_STUDY.md (instant)
+python -m src.banner       # GitHub and LinkedIn banners in docs/media (instant)
 ```
 
 Before committing:
