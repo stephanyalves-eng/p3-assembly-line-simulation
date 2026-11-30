@@ -1,0 +1,24 @@
+# Future-state value stream map inputs (approved), for the recommended line: scenario F
+# (RPW rebalance + TPM/SMED on the work that came from S3) at 47 aircraft per month.
+#
+# ILLUSTRATIVE DATA, like data/vsm_current.yaml. Kit and finished-goods inventories are
+# targets; the panels waiting in front of each station come from the simulation
+# (time averages of scenario F, python -m src.vsm).
+
+demand_rate_aircraft_per_month: 47
+
+operators_per_station_per_shift: {P1: 1, P2: 1, P3: 1, P4: 1, P5: 1}
+
+# Targets. Kits waiting before the first station are added to the simulated queue there.
+target_inventory_units:
+  raw_kits: 16        # twice-weekly kit delivery
+  finished_goods: 8   # one day of final assembly demand
+
+necessary_non_value_added_tasks: [T01, T19, T20, T21, T24, T25]
+
+information_flow:
+  customer: Final assembly pulls finished panels daily by kanban; monthly forecast
+  production_control: Releases one kit per takt, paced by the constraint (pull)
+  supplier: Kit kanban, twice-weekly delivery
+  supplier_delivery: twice-weekly delivery
+  release: one kit per takt (pull)

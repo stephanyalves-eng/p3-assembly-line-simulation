@@ -168,3 +168,13 @@ def test_station_counts_show_the_retest_route():
     assert per_unit["S1"] == pytest.approx(1.2, rel=0.02)
     assert per_unit["S3"] == pytest.approx(1.2, rel=0.02)
     assert r.station_counts["S2"]["rework"] == 0
+
+
+def test_queue_wip_matches_littles_law_in_front_of_the_bottleneck():
+    # Deterministic: release every 10, S1 5, S2 5 -> nothing ever waits.
+    r = simulate(config([station("S1", 5), station("S2", 5)], release=10))
+    assert r.queue_wip == pytest.approx({"S1": 0.0, "S2": 0.0}, abs=1e-9)
+    # Queue + in-service units add up to the line WIP.
+    r = simulate(config([station("S1", 4, sd=2), station("S2", 8, sd=3)], release=9, run=100_000))
+    in_service = sum(st["busy"] + st["down"] + st["blocked"] for st in r.station_states.values())
+    assert sum(r.queue_wip.values()) + in_service == pytest.approx(r.mean_wip, rel=0.01)
