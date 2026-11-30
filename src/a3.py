@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 MD_PATH = REPORTS / "A3.md"
 PDF_PATH = REPORTS / "A3.pdf"
+PNG_PATH = REPORTS / "figures" / "A3.png"
 RECOMMENDED = "F"
 
 
@@ -358,10 +359,21 @@ def build_pdf(content: dict, path: Path = PDF_PATH) -> Path:
     return path
 
 
+def export_png(pdf: Path = PDF_PATH, png: Path = PNG_PATH, width_px: int = 2000) -> Path:
+    """Render the A3 page to a PNG, so the README can show it (GitHub does not embed PDFs)."""
+    import pypdfium2 as pdfium
+
+    page = pdfium.PdfDocument(str(pdf))[0]
+    image = page.render(scale=width_px / page.get_width()).to_pil()
+    image.save(png, optimize=True)
+    return png
+
+
 def main() -> None:
     content = a3_content()
     MD_PATH.write_text(render_markdown(content), encoding="utf-8")
     build_pdf(content)
+    export_png()
 
 
 if __name__ == "__main__":
