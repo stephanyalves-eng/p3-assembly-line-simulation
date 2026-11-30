@@ -2,7 +2,7 @@
 
 Technical design and backlog map: [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
 
-**Status: v0.1.** Current-state VSM, takt, line balancing and a validated base simulation model. Scenarios, cost per additional unit, OEE and the A3 come in v1.0.
+**Status: v1.0.** Case study: [docs/CASE_STUDY.md](docs/CASE_STUDY.md). One-page A3: [reports/A3.pdf](reports/A3.pdf).
 
 ## Business question
 
@@ -20,12 +20,12 @@ Can a subassembly line support the move from 42 to 47 aircraft per month, and wh
 | Lead time | Time from kit release to a finished panel | Reported per scenario |
 | WIP | Average panels in the line | Consistent with Little's Law |
 | Balance efficiency | Sum of task times / (stations x largest station time) | Current vs. proposed balance |
-| Bottleneck OEE | Availability x performance x quality at the bottleneck | Loss Pareto by category (v1.0) |
-| Cost per additional unit | Intervention cost / extra panels per month | Ranks the scenarios (v1.0) |
+| Bottleneck OEE | Availability x performance x quality at the bottleneck | Loss Pareto by category |
+| Cost per additional unit | Intervention cost / extra panels per month | Ranks the scenarios |
 
 ## Result
 
-**v0.1:** the current line holds 42 aircraft per month but not 47. Its bottleneck, S3 (main harness and crimping), needs 104 min per panel against a 100.5 min takt at 47 aircraft; in the simulation it is busy 94.1% of the time already at 42. At 47 the line delivers about 172 panels per month against a demand of 188, and the queue of kits waiting to start keeps growing. Rebalancing with the Ranked Positional Weight heuristic brings the largest station to 97 min with the same 5 stations, which fits the 47-aircraft takt on mean times; whether it is enough once failures, rework and variability are included is the first question for v1.0.
+The current line cannot make 47 aircraft a month: simulated at that rate it delivers 171.7 panels against a demand of 188, because its bottleneck S3 needs 104 minutes per panel against a 100.5-minute takt. An extra buffer and standard work add nothing measurable. Rebalancing the work (Ranked Positional Weight) reaches 187.1 panels for US$ 161 per extra panel, and adding shorter repairs on the crimping work (scenario F) reaches the demand (187.9 ± 0.2) for US$ 336 per extra panel, against US$ 755 for a sixth station. Releasing kits at the bottleneck's pace first cuts lead time from 33.4 to 2.2 working days at almost no cost. The A3 recommends scenario F.
 
 ## Data
 
@@ -170,6 +170,7 @@ python -m src.scenarios    # scenarios A to G, 30 replications (about 1 min)
 python -m src.costs        # cost per additional unit (instant)
 python -m src.oee          # OEE, loss Pareto, TOC (about 30 s)
 python -m src.a3           # A3 text and PDF (instant; needs IBM Plex installed)
+python -m src.case_study   # docs/CASE_STUDY.md (instant)
 ```
 
 Before committing:
@@ -183,5 +184,5 @@ pytest
 ## How AI was used
 
 - **Claude (Claude Code)** proposed the illustrative line data and the VSM inputs, wrote the SimPy model, the balancing and validation code, the tests and the first draft of this README, and checked every number in it against the generated reports (the tests fail if they drift apart).
-- **I** approved the line data, the VSM inputs and value-added classification, the modelling choices (task time distribution, push release, buffer sizes, failure and rework logic), the S3 MTBF calibration and the 12-month warm-up, and reviewed and merged every change through a pull request.
-- **Judgment calls open to review:** the illustrative data, the precedence graph used for the published RPW test case (its diagram is no longer online) and the warm-up reading of the Welch plot are in the repository so they can be checked and changed.
+- **I** approved the line data, the VSM inputs and value-added classification, the modelling choices (task time distribution, push release, buffer sizes, failure and rework logic), the S3 MTBF calibration and the 12-month warm-up, the scenario definitions, the intervention costs, the OEE definition, the future-state inventories and the A3 recommendation (scenario F), and reviewed and merged every change through a pull request.
+\g<0>
