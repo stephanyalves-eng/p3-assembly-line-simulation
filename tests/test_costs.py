@@ -9,6 +9,7 @@ from src.costs import (
     cost_table,
     intervention_costs,
     monthly_cost,
+    overtime_hours,
     render_markdown,
 )
 from src.scenarios import TABLE_PATH
@@ -45,6 +46,7 @@ def test_approved_cost_figures():
         "D": (40_000, 2_000),
         "E": (35_000, 1_500),
         "F": (95_000, 1_500),
+        "G": (80_000, 9_000),
     }
 
 
@@ -58,3 +60,9 @@ def test_committed_report_matches_the_generator_and_readme():
     assert ranked == sorted(ranked, key=lambda r: r["cost_per_unit"])
     for r in ranked:
         assert f"US$ {r['cost_per_unit']:,.0f}" in readme
+
+
+def test_overtime_hours_hand_values():
+    # 180 panels in 315 h -> 188 panels need 188 / (180 / 315) = 329 h, 14 more.
+    assert overtime_hours(188, 180, 315) == pytest.approx(14.0)
+    assert overtime_hours(188, 190, 315) == 0

@@ -87,7 +87,7 @@ The current line keeps up with 42 aircraft per month but runs at its limit: S3 i
 
 ### Scenarios at 47 aircraft per month
 
-[reports/scenarios.md](reports/scenarios.md) compares six scenarios (`python -m src.scenarios`, 30 replications each, the same seeds in every scenario, 95% intervals):
+[reports/scenarios.md](reports/scenarios.md) compares seven scenarios (`python -m src.scenarios`, 30 replications each, the same seeds in every scenario, 95% intervals):
 
 ![Throughput by scenario](reports/figures/scenarios_throughput.png)
 
@@ -99,8 +99,9 @@ The current line keeps up with 42 aircraft per month but runs at its limit: S3 i
 | D Standard work (task SD -30%) | 171.6 ± 0.4 | -0.0 | 33.5 |
 | E TPM/SMED at the bottleneck (MTTR -40%) | 174.2 ± 0.4 | +2.5 | 28.3 |
 | F Rebalanced + TPM/SMED (B + E) | 187.9 ± 0.2 | +16.2 | 1.6 |
+| G Six stations (RPW at 82 min) | 188.0 ± 0.0 | +16.3 | 0.6 |
 
-Only rebalancing moves throughput materially. An extra buffer (C) and lower variability (D) change nothing measurable, because S3 is never blocked and almost never starved: its own work content is the constraint. Shorter repairs at S3 (E) add about 3 panels a month. Rebalancing alone (B) comes within 0.9 panels of the 188 demand and cuts lead time from 33 to 3 working days; rebalancing combined with shorter repairs (F) is the only scenario that reaches the demand. Kits are released at the demand rate, so throughput cannot exceed 188: a scenario meets the demand when the upper end of its interval reaches it.
+Only rebalancing moves throughput materially. An extra buffer (C) and lower variability (D) change nothing measurable, because S3 is never blocked and almost never starved: its own work content is the constraint. Shorter repairs at S3 (E) add about 3 panels a month. Rebalancing alone (B) comes within 0.9 panels of the 188 demand and cuts lead time from 33 to 3 working days; rebalancing combined with shorter repairs (F) and a sixth station (G) are the scenarios that reach the demand. Kits are released at the demand rate, so throughput cannot exceed 188: a scenario meets the demand when the upper end of its interval reaches it.
 
 ### Cost per additional unit
 
@@ -109,12 +110,26 @@ Only rebalancing moves throughput materially. An extra buffer (C) and lower vari
 | Scenario | Monthly cost (USD) | Extra panels/month | Cost per additional panel |
 |---|---|---|---|
 | B Rebalanced (RPW) | 2,500 | +15.5 | US$ 161 |
+| B + 1.4 h of overtime a month (estimate) | 2,824 | +16.3 | US$ 173 |
 | F Rebalanced + TPM/SMED | 5,458 | +16.2 | US$ 336 |
+| G Six stations | 12,333 | +16.3 | US$ 755 |
 | E TPM/SMED at S3 | 2,958 | +2.5 | US$ 1,179 |
 | C Extra buffer | 625 | no measurable gain | – |
 | D Standard work | 3,667 | no measurable gain | – |
 
-Rebalancing is the cheapest panel by far. Adding TPM/SMED on top of it (F over B) costs US$ 3,901 per extra panel, roughly 24 times more, for 0.8 more panels a month, the ones that close the last gap to the demand. The buffer and standard work spend money without a measurable gain at this bottleneck.
+Rebalancing is the cheapest panel by far. Adding TPM/SMED on top of it (F over B) costs US$ 3,901 per extra panel, roughly 24 times more, for 0.8 more panels a month, the ones that close the last gap to the demand. The buffer and standard work spend money without a measurable gain at this bottleneck. The cheapest way to make the full 188 is rebalancing plus 1.4 hours of overtime a month (US$ 173 per extra panel); a sixth station costs US$ 755 because it adds two operators for less than one panel beyond B.
+
+### OEE and the Theory of Constraints
+
+[reports/oee_toc.md](reports/oee_toc.md) (`python -m src.oee`) measures OEE per station from the simulation: availability = time not down / total time, performance = passes x mean work content / time not down, quality = good passes / passes.
+
+![Loss Pareto at S3](reports/figures/s3_loss_pareto.png)
+
+- **Identify:** S3 is the constraint, busy 96.2% of the time. Its OEE is 94.5%; breakdowns (706 min a month) and rework passes (345 min) are almost all of its 1,056 minutes of losses, worth about 10 panels against a gap of 16. The gap is capacity, not waste.
+- **Exploit:** shorter repairs at S3 (E) add 2.5 panels a month.
+- **Subordinate:** releasing kits at the pace S3 actually delivers (drum-buffer-rope, every 110.1 min) keeps throughput at 171.3 panels a month and cuts lead time from 33.4 to 2.2 working days, at almost no cost.
+- **Elevate:** rebalancing, then 1.4 hours of overtime a month or shorter repairs to close the last panel.
+- **Repeat:** in the rebalanced line the work is spread evenly; stations P1 to P4 have OEE between 95.0% and 96.1%, so the next step up in rate needs another station.
 
 ## Limitations
 
@@ -140,6 +155,9 @@ python -m src.vsm          # current-state VSM
 python -m src.balancing    # takt and RPW balancing
 python -m src.simulation   # base model pilot (about 15 s)
 python -m src.validation   # M/M/1, Little's Law, Welch plot (about 2 min)
+python -m src.scenarios    # scenarios A to G, 30 replications (about 1 min)
+python -m src.costs        # cost per additional unit (instant)
+python -m src.oee          # OEE, loss Pareto, TOC (about 30 s)
 ```
 
 Before committing:

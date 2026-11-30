@@ -99,7 +99,7 @@ def test_scaling_task_sd_and_mttr():
 def test_scenario_set_matches_the_approved_definitions():
     base = load_line()
     lines = scenario_lines(base)
-    assert list(lines) == list(SCENARIOS) == ["A", "B", "C", "D", "E", "F"]
+    assert list(lines) == list(SCENARIOS) == ["A", "B", "C", "D", "E", "F", "G"]
     assert lines["A"] == base
     assert lines["C"].buffer_capacities == (6, 15, 3, 4)
     assert lines["D"].tasks[11].sd_min == pytest.approx(7.2 * 0.7)
@@ -109,6 +109,9 @@ def test_scenario_set_matches_the_approved_definitions():
     assert [s.mtbf_min for s in f.stations] == pytest.approx([s.mtbf_min for s in b.stations])
     assert f.station("P1").mttr_min == pytest.approx(b.station("P1").mttr_min)
     assert f.station("P2").mttr_min < b.station("P2").mttr_min
+    g = lines["G"]
+    assert list(g.station_loads().values()) == [75, 82, 74, 72, 82, 72]
+    assert g.buffer_capacities == (6, 10, 3, 4, 4)
 
 
 def test_paired_difference_hand_values():

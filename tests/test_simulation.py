@@ -141,3 +141,30 @@ def test_a_reworked_unit_skips_the_stations_between_its_defect_and_the_retest():
         )
     )
     assert r.throughput_per_min == pytest.approx(1 / 10, rel=0.01)
+
+
+def test_station_counts_split_first_passes_and_rework():
+    # S1 5 min with 20% defects, S2 inspection 5 min, saturated: per good unit S1 and S2
+    # each see 1.2 passes, 0.2 of them rework (S1 repeats, S2 retests).
+    r = simulate(config([station("S1", 5, rework=0.2), station("S2", 5)], release=5, run=200_000))
+    for sid in ("S1", "S2"):
+        c = r.station_counts[sid]
+        assert c["processed"] / r.completed == pytest.approx(1.2, rel=0.02)
+        assert c["rework"] / c["processed"] == pytest.approx(0.2 / 1.2, rel=0.03)
+
+
+def test_station_counts_show_the_retest_route():
+    # Defects come only from S1; after the S1 repeat the unit goes straight to the S3
+    # retest, so S2 sees each unit exactly once while S1 and S3 see 1.2 passes per unit.
+    r = simulate(
+        config(
+            [station("S1", 4, rework=0.2), station("S2", 4), station("S3", 4)],
+            release=5,
+            run=200_000,
+        )
+    )
+    per_unit = {k: v["processed"] / r.completed for k, v in r.station_counts.items()}
+    assert per_unit["S2"] == pytest.approx(1.0, abs=0.005)
+    assert per_unit["S1"] == pytest.approx(1.2, rel=0.02)
+    assert per_unit["S3"] == pytest.approx(1.2, rel=0.02)
+    assert r.station_counts["S2"]["rework"] == 0

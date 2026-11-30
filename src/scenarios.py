@@ -10,6 +10,9 @@ Approved definitions:
 - D standard work: every task's standard deviation 30% lower.
 - E TPM/SMED: MTTR 40% lower at the bottleneck.
 - F rebalanced + TPM/SMED: B built on E.
+- G six stations: the Ranked Positional Weight balance at an 82-minute cycle, which needs a
+  sixth station (one more operator per shift), with the same rule as B and a new 4-place
+  buffer in front of the added station.
 All scenarios use the same seeds per replication (common random numbers).
 """
 
@@ -33,6 +36,7 @@ SCENARIOS = {
     "D": "Standard work (task SD -30%)",
     "E": "TPM/SMED at the bottleneck (MTTR -40%)",
     "F": "Rebalanced + TPM/SMED (B + E)",
+    "G": "Six stations (RPW at 82 min)",
 }
 AIRCRAFT_PER_MONTH = 47
 REPLICATIONS = 30
@@ -40,6 +44,8 @@ SEED = 20261201
 EXTRA_BUFFER = 5
 SD_FACTOR = 0.7
 MTTR_FACTOR = 0.6
+SIX_STATION_CYCLE = 82
+NEW_BUFFER = 4
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLE_PATH = ROOT / "reports" / "tables" / "scenarios.json"
@@ -102,10 +108,15 @@ def rebalance(line: Line, assignment: Mapping[str, Sequence[str]]) -> Line:
 
 
 def scenario_lines(base: Line | None = None) -> dict[str, Line]:
-    from src.balancing import line_balancing_summary
+    from src.balancing import line_balancing_summary, rpw_balance
 
     base = base or load_line()
     proposal = line_balancing_summary(base)["proposed"]["assignment"]
+    times = {t.id: t.mean_min for t in base.tasks}
+    preds = {t.id: list(t.predecessors) for t in base.tasks}
+    six = {f"P{i + 1}": s for i, s in enumerate(rpw_balance(times, preds, SIX_STATION_CYCLE))}
+    g = rebalance(base, six)
+    g = replace(g, buffer_capacities=base.buffer_capacities + (NEW_BUFFER,))
     neck = bottleneck(base)
     e = scale_mttr(base, MTTR_FACTOR, [neck])
     return {
@@ -115,6 +126,7 @@ def scenario_lines(base: Line | None = None) -> dict[str, Line]:
         "D": scale_task_sd(base, SD_FACTOR),
         "E": e,
         "F": rebalance(e, proposal),
+        "G": g,
     }
 
 
@@ -260,6 +272,9 @@ def render_markdown(v: dict) -> str:
             f"- **E:** S3's MTTR multiplied by {MTTR_FACTOR:g} (45 to 27 min).",
             "- **F:** B applied to the line of E, so only failures that come from S3's work "
             "get the shorter repair.",
+            f"- **G:** the Ranked Positional Weight balance at a {SIX_STATION_CYCLE}-minute "
+            "cycle, which needs six stations (one more operator per shift); same rule as B, "
+            f"and a new {NEW_BUFFER}-place buffer in front of the added station.",
             "",
             "Rebalanced stations (B):",
             "",

@@ -25,3 +25,13 @@ interventions:
     covers: Quick-change tooling for the S3 crimp press, spare parts kit, maintenance training; monthly spare parts
   F:
     combines: [B, E]
+  G:
+    one_time: 80000
+    monthly: 9000
+    covers: Sixth workstation and tooling; one more operator per shift (2 x 4,500 per month, loaded)
+
+# Overtime alternative: run the rebalanced line (B) for the extra hours it needs to reach the
+# demand. Cost per extra line hour = number of operators on the line x loaded overtime rate.
+overtime:
+  on_scenario: B
+  rate_per_operator_hour: 45
