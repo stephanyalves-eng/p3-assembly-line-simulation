@@ -151,7 +151,9 @@ def scenario_chart(
         m, h = s["throughput_mean"], s["throughput_half_width"]
         ax.plot([m - h, m + h], [y, y], color=color, linewidth=2, solid_capstyle="butt")
         ax.scatter([m], [y], color=color, marker="s", s=48, zorder=3, linewidth=0)
-        ax.text(m + h + 0.4, y, f"{m:.1f}", va="center", fontfamily=MONO, fontsize=8,
+        left = m + h + 2.5 > demand  # keep the label clear of the demand line
+        ax.text(m - h - 0.4 if left else m + h + 0.4, y, f"{m:.1f}", va="center",
+                ha="right" if left else "left", fontfamily=MONO, fontsize=8,
                 color=TEXT_SECONDARY)  # fmt: skip
     ax.axvline(demand, color=TEXT, linewidth=1, linestyle=(0, (3, 3)))
     ax.text(demand, len(scenarios) - 0.4, f" demand {demand:g}", fontfamily=MONO, fontsize=7.5,

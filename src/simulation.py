@@ -193,7 +193,7 @@ class _Line:
 
             if last:
                 yield from self._inspect(unit)
-            elif unit.rework_route:
+            elif is_rework:  # back on the rework cart: next defective station, then retest
                 yield from self._next_rework_stop(unit)
             else:
                 self._enter(spec.id, "blocked")

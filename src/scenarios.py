@@ -181,7 +181,9 @@ def run_scenarios(replications: int = REPLICATIONS) -> dict:
                 "wip_mean": float(np.mean([r["wip"] for r in rs])),
                 "gain_vs_a": gain,
                 "gain_half_width": gain_half,
-                "meets_demand": bool(tp_mean - tp_half >= demand),
+                # Kits are released at the demand rate, so throughput cannot exceed demand:
+                # a scenario meets it when its interval reaches the demand.
+                "meets_demand": bool(tp_mean + tp_half >= demand),
                 "stations": [
                     {
                         "id": s.id,
@@ -236,7 +238,8 @@ def render_markdown(v: dict) -> str:
             f"{v['replications']} replications per scenario with the same seeds in every "
             "scenario (common random numbers), 12 months of warm-up and 12 months measured. "
             "Intervals are 95% t intervals; the gain over A is computed replication by "
-            "replication.",
+            "replication. Kits are released at the demand rate, so a scenario "
+            "meets the demand when the upper end of its throughput interval reaches it.",
             "",
             "![Throughput by scenario](figures/scenarios_throughput.png)",
             "",
@@ -268,6 +271,11 @@ def render_markdown(v: dict) -> str:
     )
 
 
+def _meets_title(keys: list[str], demand: int) -> str:
+    verb = "reaches" if len(keys) == 1 else "reach"
+    return f"Only {' and '.join(keys)} {verb} the {demand}-panel demand"
+
+
 def main() -> None:
     from src.plots import scenario_chart
 
@@ -284,7 +292,7 @@ def main() -> None:
             f"No scenario reaches {v['demand']}; the best, {best['key']}, gives "
             f"{best['throughput_mean']:.0f} panels a month"
             if not any(s["meets_demand"] for s in v["scenarios"])
-            else f"Scenario {best['key']} reaches {best['throughput_mean']:.0f} panels a month"
+            else _meets_title([s["key"] for s in v["scenarios"] if s["meets_demand"]], v["demand"])
         ),
         eyebrow="Scenarios · 47 aircraft per month · throughput with 95% CI",
         source=f"P3 simulation model, {v['replications']} replications per scenario",

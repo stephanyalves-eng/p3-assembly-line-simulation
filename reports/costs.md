@@ -6,11 +6,11 @@ Monthly cost = one-time investment / 24 months + recurring monthly cost. Cost pe
 
 | Scenario | Intervention | One-time (USD) | Recurring (USD/month) | Monthly cost (USD) | Extra panels/month | Cost per additional panel | Short of 188 (panels/month) |
 |---|---|---|---|---|---|---|---|
-| B | Rebalanced (RPW) | 60,000 | 0 | 2,500 | +13.3 ± 0.4 | US$ 187 | 5.5 |
-| F | Rebalanced + TPM/SMED (B + E) | 95,000 | 1,500 | 5,458 | +14.1 ± 0.5 | US$ 387 | 4.7 |
-| E | TPM/SMED at the bottleneck (MTTR -40%) | 35,000 | 1,500 | 2,958 | +2.3 ± 0.5 | US$ 1,313 | 16.5 |
-| A | Base (current line) | 0 | 0 | 0 | – | – | 18.8 |
-| C | Extra buffer before the bottleneck (+5) | 15,000 | 0 | 625 | -0.2 ± 0.5 | no measurable gain | 19.0 |
-| D | Standard work (task SD -30%) | 40,000 | 2,000 | 3,667 | +0.0 ± 0.5 | no measurable gain | 18.8 |
+| B | Rebalanced (RPW) | 60,000 | 0 | 2,500 | +15.5 ± 0.5 | US$ 161 | 0.9 |
+| F | Rebalanced + TPM/SMED (B + E) | 95,000 | 1,500 | 5,458 | +16.2 ± 0.4 | US$ 336 | 0.1 |
+| E | TPM/SMED at the bottleneck (MTTR -40%) | 35,000 | 1,500 | 2,958 | +2.5 ± 0.4 | US$ 1,179 | 13.8 |
+| A | Base (current line) | 0 | 0 | 0 | – | – | 16.3 |
+| C | Extra buffer before the bottleneck (+5) | 15,000 | 0 | 625 | -0.1 ± 0.5 | no measurable gain | 16.4 |
+| D | Standard work (task SD -30%) | 40,000 | 2,000 | 3,667 | -0.0 ± 0.5 | no measurable gain | 16.4 |
 
-Adding E on top of B (scenario F over B) costs US$ 3,873 per extra panel a month.
+Adding E on top of B (scenario F over B) costs US$ 3,901 per extra panel a month.
