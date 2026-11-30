@@ -63,6 +63,8 @@ class SimResult:
     wip_trace: tuple[float, ...] = ()  # time-average WIP per trace bin, from time 0
     # Per station, passes finished inside the window: all passes and rework passes.
     station_counts: dict[str, dict[str, int]] = field(default_factory=dict)
+    # Per station, time-average number of units waiting in front of it (queue or buffer).
+    queue_wip: dict[str, float] = field(default_factory=dict)
 
     def throughput_per_month(self, minutes_per_month: float) -> float:
         return self.throughput_per_min * minutes_per_month
@@ -114,6 +116,9 @@ class _Line:
         }
         self.current = {st.id: ("starved", 0.0) for st in cfg.stations}
         self.counts = {st.id: {"processed": 0, "rework": 0} for st in cfg.stations}
+        self.queue = [0] * len(cfg.stations)
+        self.queue_area = [0.0] * len(cfg.stations)
+        self.queue_since = [0.0] * len(cfg.stations)
         self.lead_times: list[float] = []
         self.reworked = 0
         self.wip = 0
@@ -148,7 +153,13 @@ class _Line:
         self.wip += delta
         self.wip_since = self.env.now
 
+    def _queue_change(self, i: int, delta: int) -> None:
+        self.queue_area[i] += self.queue[i] * self.window.overlap(self.queue_since[i], self.env.now)
+        self.queue[i] += delta
+        self.queue_since[i] = self.env.now
+
     def _put(self, i: int, unit: _Unit, priority: int):
+        self._queue_change(i, +1)
         self.seq += 1
         return self.inbox[i].put(simpy.PriorityItem((priority, self.seq), unit))
 
@@ -177,6 +188,7 @@ class _Line:
         while True:
             self._enter(spec.id, "starved")
             item = yield self.inbox[i].get()
+            self._queue_change(i, -1)
             unit: _Unit = item.item
             is_rework = item.priority[0] == 0
             if i > 0 and not is_rework:
@@ -237,8 +249,9 @@ def simulate(cfg: SimConfig) -> SimResult:
     env.run(until=line.window.end)
     line._wip_change(0)
 
-    for st in cfg.stations:
+    for i, st in enumerate(cfg.stations):
         line._enter(st.id, "starved")  # flush the state open at the end of the run
+        line._queue_change(i, 0)
     fractions = {
         sid: {k: v / cfg.run_min for k, v in states.items()} for sid, states in line.states.items()
     }
@@ -252,6 +265,7 @@ def simulate(cfg: SimConfig) -> SimResult:
         station_states=fractions,
         wip_trace=tuple(line.trace / cfg.trace_bin_min) if line.trace is not None else (),
         station_counts=line.counts,
+        queue_wip={st.id: line.queue_area[i] / cfg.run_min for i, st in enumerate(cfg.stations)},
     )
 
 

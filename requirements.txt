@@ -8,3 +8,4 @@ simpy
 pyyaml
 scipy
 matplotlib
+reportlab

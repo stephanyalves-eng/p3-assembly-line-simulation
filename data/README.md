@@ -6,6 +6,7 @@ Raw files live in `data/raw/` and are never committed. Processed outputs go to `
 |---------|--------|------|-----------------|---------|
 | 737 rate transition, 42 to 47 aircraft per month (demand anchor only) | Boeing Form 10-Q, Q2 2026 (SEC EDGAR) | [ba-20260630.htm](https://www.sec.gov/Archives/edgar/data/0000012927/000162828026050038/ba-20260630.htm) | Not extracted; the two rate figures are cited | Public filing |
 | `line_definition.yaml`: tasks, times, precedence, MTBF, MTTR, rework | Illustrative dataset written for this project | [line_definition.yaml](line_definition.yaml) | Not applicable (authored) | MIT, as the repository |
+| `vsm_future.yaml`: future-state targets (kits, finished goods), staffing, information flow | Illustrative dataset written for this project | [vsm_future.yaml](vsm_future.yaml) | Not applicable (authored) | MIT, as the repository |
 | `intervention_costs.yaml`: one-time and monthly cost per intervention | Illustrative dataset written for this project | [intervention_costs.yaml](intervention_costs.yaml) | Not applicable (authored) | MIT, as the repository |
 
 ## Line definition (illustrative)

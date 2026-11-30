@@ -131,6 +131,17 @@ Rebalancing is the cheapest panel by far. Adding TPM/SMED on top of it (F over B
 - **Elevate:** rebalancing, then 1.4 hours of overtime a month or shorter repairs to close the last panel.
 - **Repeat:** in the rebalanced line the work is spread evenly; stations P1 to P4 have OEE between 95.0% and 96.1%, so the next step up in rate needs another station.
 
+### Future state and A3
+
+[reports/vsm_future.md](reports/vsm_future.md) maps the recommended line, scenario F: the Ranked Positional Weight balance with shorter repairs on the crimping work, kits released one per takt and pulled by final assembly, 16 kits delivered twice a week and one day of finished panels. Panels between stations are time averages from the simulation.
+
+| Value stream | Current (42 aircraft) | Future (47 aircraft) |
+|---|---|---|
+| Lead time | 10.4 working days | 4.3 working days |
+| Value-added ratio | 4.0% | 9.8% |
+
+The one-page A3 ([reports/A3.pdf](reports/A3.pdf), text in [reports/A3.md](reports/A3.md), `python -m src.a3`) recommends scenario F: 187.9 ± 0.2 panels a month at 47 aircraft. Releasing kits at the constraint's pace comes first because it costs almost nothing.
+
 ## Limitations
 
 - **Fictional line.** Tasks, times, failure and rework rates, inventory counts and staffing are illustrative values written for this project ([data/README.md](data/README.md)). They show the method; they do not describe any real company's line. Only the aircraft rates are public.
@@ -151,13 +162,14 @@ nbstripout --install            # once per clone: strips notebook outputs on com
 Reproduce the reports (each script rewrites its file in `reports/`):
 
 ```bash
-python -m src.vsm          # current-state VSM
+python -m src.vsm          # current- and future-state VSM (about 15 s)
 python -m src.balancing    # takt and RPW balancing
 python -m src.simulation   # base model pilot (about 15 s)
 python -m src.validation   # M/M/1, Little's Law, Welch plot (about 2 min)
 python -m src.scenarios    # scenarios A to G, 30 replications (about 1 min)
 python -m src.costs        # cost per additional unit (instant)
 python -m src.oee          # OEE, loss Pareto, TOC (about 30 s)
+python -m src.a3           # A3 text and PDF (instant; needs IBM Plex installed)
 ```
 
 Before committing:
