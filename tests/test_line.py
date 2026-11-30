@@ -154,8 +154,18 @@ def test_committed_line_calendar_and_demand(line):
 
 
 def test_committed_line_availability_of_the_bottleneck(line):
-    assert line.station_availability()["S3"] == pytest.approx(900 / 945)
+    assert line.station_availability()["S3"] == pytest.approx(1200 / 1245)
 
 
 def test_committed_line_inspection_station_has_no_rework(line):
     assert line.station("S5").rework_rate == 0
+
+
+def test_buffer_capacities_follow_flow_order(line):
+    assert line.buffer_capacities == (6, 10, 3, 4)
+
+
+def test_rejects_buffers_that_do_not_match_the_station_gaps():
+    raw = small(buffer_capacities={"S1-S3": 2})
+    with pytest.raises(LineDefinitionError, match="buffer_capacities"):
+        parse_line(raw)

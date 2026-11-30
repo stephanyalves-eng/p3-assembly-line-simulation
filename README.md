@@ -16,7 +16,7 @@ Current balance (mean minutes per panel, checked in `tests/test_line.py`):
 |---|---|---|
 | S1 Enclosure and busbar | 80 | 99.2% |
 | S2 Component mounting | 88 | 98.4% |
-| S3 Main harness and crimping | 104 | 95.2% |
+| S3 Main harness and crimping | 104 | 96.4% |
 | S4 Secondary harness and torque | 98 | 97.6% |
 | S5 Test and final inspection | 87 | 97.4% |
 | Total | 457 | |
@@ -44,6 +44,17 @@ Current balance (mean minutes per panel, checked in `tests/test_line.py`):
 | Smoothness index | 34.0 | 25.1 |
 
 These figures use mean task times only; failures, rework and variability come in with the simulation.
+
+### Base simulation model
+
+`src/simulation.py` is a SimPy model of the line. Task times are lognormal, a kit is released every takt, buffers are finite (6, 10, 3 and 4 panels, the VSM counts) and block the upstream station when full. Failures and repairs are exponential on operating time, and defects found at S5 go back to the station that caused them before a full retest. The clock counts working minutes only. A pilot run ([reports/simulation_pilot.md](reports/simulation_pilot.md), 5 replications, 12 months each after 1 month of warm-up) gives:
+
+| Measure | 42 aircraft (demand 168) | 47 aircraft (demand 188) |
+|---|---|---|
+| Throughput, mean (panels/month) | 167.7 | 169.4 |
+| Lead time, mean (working days) | 1.1 | 15.5 |
+
+The current line keeps up with 42 aircraft per month but runs at its limit: S3 is busy 95.5% of the time. At 47 it falls short of 188 and the kit queue keeps growing. S3 MTBF was set at 1,200 minutes after a first pilot at 900 minutes left the line short of 168 even at 42 aircraft.
 
 ## Limitations
 
