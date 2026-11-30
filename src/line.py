@@ -48,6 +48,7 @@ class Line:
     aircraft_per_month: tuple[int, ...]
     stations: tuple[Station, ...]
     tasks: tuple[Task, ...]
+    buffer_capacities: tuple[int, ...] = ()  # between consecutive stations, in flow order
 
     def station(self, station_id: str) -> Station:
         return next(s for s in self.stations if s.id == station_id)
@@ -100,9 +101,23 @@ def parse_line(raw: dict) -> Line:
         aircraft_per_month=tuple(demand["aircraft_per_month"]),
         stations=stations,
         tasks=tasks,
+        buffer_capacities=_buffers(raw.get("buffer_capacities"), stations),
     )
     _validate(line)
     return line
+
+
+def _buffers(raw: dict | None, stations: tuple[Station, ...]) -> tuple[int, ...]:
+    """Buffer capacities keyed "S1-S2", ... returned in flow order."""
+    if raw is None:
+        return ()
+    keys = [f"{a.id}-{b.id}" for a, b in zip(stations, stations[1:], strict=False)]
+    if sorted(raw) != sorted(keys):
+        raise LineDefinitionError(f"buffer_capacities must have exactly the keys {keys}")
+    caps = tuple(raw[k] for k in keys)
+    if any(not isinstance(c, int) or c < 1 for c in caps):
+        raise LineDefinitionError("buffer capacities must be positive integers")
+    return caps
 
 
 def _validate(line: Line) -> None:

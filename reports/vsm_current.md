@@ -15,7 +15,7 @@ flowchart LR
   finished_goods[/"16 units<br/>2 d"\]
   S1["<b>S1 Enclosure and busbar</b><br/>CT 80 min<br/>Uptime 99.2%<br/>Rework 0.5%<br/>Operators 1 per shift<br/>C/O none"]
   S2["<b>S2 Component mounting</b><br/>CT 88 min<br/>Uptime 98.4%<br/>Rework 1.0%<br/>Operators 1 per shift<br/>C/O none"]
-  S3["<b>S3 Main harness and crimping</b><br/>CT 104 min<br/>Uptime 95.2%<br/>Rework 2.0%<br/>Operators 1 per shift<br/>C/O none"]
+  S3["<b>S3 Main harness and crimping</b><br/>CT 104 min<br/>Uptime 96.4%<br/>Rework 2.0%<br/>Operators 1 per shift<br/>C/O none"]
   S4["<b>S4 Secondary harness and torque</b><br/>CT 98 min<br/>Uptime 97.6%<br/>Rework 1.5%<br/>Operators 1 per shift<br/>C/O none"]
   S5["<b>S5 Test and final inspection</b><br/>CT 87 min<br/>Uptime 97.4%<br/>Rework 0.0%<br/>Operators 1 per shift<br/>C/O none"]
   SUP --> raw_kits --> S1 --> S1_S2 --> S2 --> S2_S3 --> S3 --> S3_S4 --> S4 --> S4_S5 --> S5 --> finished_goods --> CUS

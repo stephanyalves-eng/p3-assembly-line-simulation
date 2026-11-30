@@ -25,9 +25,13 @@ demand:
 stations:
   - {id: S1, name: Enclosure and busbar, mtbf_min: 2400, mttr_min: 20, rework_rate: 0.005}
   - {id: S2, name: Component mounting, mtbf_min: 1800, mttr_min: 30, rework_rate: 0.010}
-  - {id: S3, name: Main harness and crimping, mtbf_min: 900, mttr_min: 45, rework_rate: 0.020}
+  - {id: S3, name: Main harness and crimping, mtbf_min: 1200, mttr_min: 45, rework_rate: 0.020}
   - {id: S4, name: Secondary harness and torque, mtbf_min: 1200, mttr_min: 30, rework_rate: 0.015}
   - {id: S5, name: Test and final inspection, mtbf_min: 1500, mttr_min: 40, rework_rate: 0.0}
+
+# Buffer capacity between consecutive stations (units of floor space). Set equal to the
+# inventory counted for the current-state VSM (data/vsm_current.yaml).
+buffer_capacities: {S1-S2: 6, S2-S3: 10, S3-S4: 3, S4-S5: 4}
 
 tasks:
   - {id: T01, name: Kit and check incoming parts, mean_min: 12, sd_min: 1.2, predecessors: [], station: S1}

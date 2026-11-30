@@ -15,6 +15,8 @@ Raw files live in `data/raw/` and are never committed. Processed outputs go to `
 - **Demand:** 4 panels per aircraft, so 168 panels per month at 42 aircraft and 188 at 47.
 - **Tasks:** 25 tasks with mean time, standard deviation and immediate predecessors. The standard deviation is 10% of the mean, except harness routing and crimping (T12 to T15), where it is 20%.
 - **Stations:** 5 stations in flow order, each with MTBF and MTTR (minutes of operating time) and a rework rate. Defects are found at the S5 tests and the unit returns to the station that caused them. S5 has no rework rate of its own.
+- **Buffers:** capacity between consecutive stations (6, 10, 3 and 4 panels), set equal to the inventory counted for the current-state VSM.
+- **Calibration:** S3 MTBF was raised from 900 to 1,200 minutes after the first simulation pilot showed the current line falling short of 168 panels per month even at 42 aircraft.
 - **Current assignment:** each task's `station` field is the as-is balance that the balancing and simulation stages start from.
 
 `src/line.py` loads the file and rejects it if the precedence graph has a cycle, a predecessor or station is unknown, a task sits in an earlier station than one of its predecessors, a station has no tasks, or a time or rate is out of range.
