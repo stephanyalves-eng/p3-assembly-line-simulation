@@ -1,10 +1,31 @@
-# Project title
+# Assembly line simulation for rate ramp-up
 
 Technical design and backlog map: [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
 
+**Status: v0.1.** Current-state VSM, takt, line balancing and a validated base simulation model. Scenarios, cost per additional unit, OEE and the A3 come in v1.0.
+
 ## Business question
 
+Can a subassembly line support the move from 42 to 47 aircraft per month, and which intervention closes the gap at the lowest cost per additional unit?
+
+**Decision supported:** which improvement to fund first (rebalancing, an extra buffer, standard work or maintenance) to reach the new rate.
+
+**Public anchor:** Boeing's Q2 2026 10-Q describes the 737 moving from 42 to 47 aircraft per month. The line modeled here is fictional: an electrical distribution panel fitted 4 times per aircraft, so demand rises from 168 to 188 panels per month.
+
+### KPIs
+
+| KPI | Definition | Target / check |
+|---|---|---|
+| Throughput | Panels completed per month, mean and 95% CI over replications | ≥ 188 per month at 47 aircraft |
+| Lead time | Time from kit release to a finished panel | Reported per scenario |
+| WIP | Average panels in the line | Consistent with Little's Law |
+| Balance efficiency | Sum of task times / (stations x largest station time) | Current vs. proposed balance |
+| Bottleneck OEE | Availability x performance x quality at the bottleneck | Loss Pareto by category (v1.0) |
+| Cost per additional unit | Intervention cost / extra panels per month | Ranks the scenarios (v1.0) |
+
 ## Result
+
+**v0.1:** the current line holds 42 aircraft per month but not 47. Its bottleneck, S3 (main harness and crimping), needs 104 min per panel against a 100.5 min takt at 47 aircraft; in the simulation it is busy 95.9% of the time already at 42. At 47 the line still delivers about 169 panels per month against a demand of 188, and the queue of kits waiting to start keeps growing. Rebalancing with the Ranked Positional Weight heuristic brings the largest station to 97 min with the same 5 stations, which fits the 47-aircraft takt on mean times; whether it is enough once failures, rework and variability are included is the first question for v1.0.
 
 ## Data
 
@@ -66,6 +87,12 @@ The current line keeps up with 42 aircraft per month but runs at its limit: S3 i
 
 ## Limitations
 
+- **Fictional line.** Tasks, times, failure and rework rates, inventory counts and staffing are illustrative values written for this project ([data/README.md](data/README.md)). They show the method; they do not describe any real company's line. Only the aircraft rates are public.
+- **One calibration.** S3 MTBF was raised from 900 to 1,200 minutes after the first pilot so that the current line meets the 42-aircraft demand, the starting point the business question assumes.
+- **Model simplifications.** Rework is assumed to fix the defect at the first attempt, failures are time-based with exponential times, there are no material shortages from suppliers, and time outside shifts is not simulated.
+- **Slow warm-up.** At 42 aircraft S3 runs close to full utilization, so the model needs a 12-month warm-up and WIP varies widely between replications.
+- **Little's Law at 47 aircraft** does not close (gap -9.8%) because that line is not stable: WIP keeps growing within the measured year.
+
 ## How to run
 
 ```bash
@@ -73,6 +100,15 @@ python -m venv .venv
 source .venv/Scripts/activate   # Windows Git Bash; use .venv/bin/activate on macOS/Linux
 pip install -r requirements.txt
 nbstripout --install            # once per clone: strips notebook outputs on commit
+```
+
+Reproduce the reports (each script rewrites its file in `reports/`):
+
+```bash
+python -m src.vsm          # current-state VSM
+python -m src.balancing    # takt and RPW balancing
+python -m src.simulation   # base model pilot (about 15 s)
+python -m src.validation   # M/M/1, Little's Law, Welch plot (about 2 min)
 ```
 
 Before committing:
@@ -84,3 +120,7 @@ pytest
 ```
 
 ## How AI was used
+
+- **Claude (Claude Code)** proposed the illustrative line data and the VSM inputs, wrote the SimPy model, the balancing and validation code, the tests and the first draft of this README, and checked every number in it against the generated reports (the tests fail if they drift apart).
+- **I** approved the line data, the VSM inputs and value-added classification, the modelling choices (task time distribution, push release, buffer sizes, failure and rework logic), the S3 MTBF calibration and the 12-month warm-up, and reviewed and merged every change through a pull request.
+- **Judgment calls open to review:** the illustrative data, the precedence graph used for the published RPW test case (its diagram is no longer online) and the warm-up reading of the Welch plot are in the repository so they can be checked and changed.
