@@ -6,3 +6,5 @@ nbstripout
 pytest
 simpy
 pyyaml
+scipy
+matplotlib
