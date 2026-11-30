@@ -25,7 +25,7 @@ Can a subassembly line support the move from 42 to 47 aircraft per month, and wh
 
 ## Result
 
-**v0.1:** the current line holds 42 aircraft per month but not 47. Its bottleneck, S3 (main harness and crimping), needs 104 min per panel against a 100.5 min takt at 47 aircraft; in the simulation it is busy 95.9% of the time already at 42. At 47 the line still delivers about 169 panels per month against a demand of 188, and the queue of kits waiting to start keeps growing. Rebalancing with the Ranked Positional Weight heuristic brings the largest station to 97 min with the same 5 stations, which fits the 47-aircraft takt on mean times; whether it is enough once failures, rework and variability are included is the first question for v1.0.
+**v0.1:** the current line holds 42 aircraft per month but not 47. Its bottleneck, S3 (main harness and crimping), needs 104 min per panel against a 100.5 min takt at 47 aircraft; in the simulation it is busy 94.1% of the time already at 42. At 47 the line delivers about 172 panels per month against a demand of 188, and the queue of kits waiting to start keeps growing. Rebalancing with the Ranked Positional Weight heuristic brings the largest station to 97 min with the same 5 stations, which fits the 47-aircraft takt on mean times; whether it is enough once failures, rework and variability are included is the first question for v1.0.
 
 ## Data
 
@@ -72,18 +72,18 @@ These figures use mean task times only; failures, rework and variability come in
 
 | Measure | 42 aircraft (demand 168) | 47 aircraft (demand 188) |
 |---|---|---|
-| Throughput, mean (panels/month) | 168.1 | 169.0 |
-| Lead time, mean (working days) | 1.4 | 38.5 |
+| Throughput, mean (panels/month) | 167.9 | 172.0 |
+| Lead time, mean (working days) | 0.7 | 33.4 |
 
-The current line keeps up with 42 aircraft per month but runs at its limit: S3 is busy 95.9% of the time. At 47 it falls short of 188 and the kit queue keeps growing. S3 MTBF was set at 1,200 minutes after a first pilot at 900 minutes left the line short of 168 even at 42 aircraft.
+The current line keeps up with 42 aircraft per month but runs at its limit: S3 is busy 94.1% of the time. At 47 it falls short of 188 and the kit queue keeps growing. S3 MTBF was set at 1,200 minutes after a first pilot at 900 minutes left the line short of 168 at 42 aircraft; that pilot ran an earlier version of the model with a rework routing error (see Limitations).
 
 ### Validation
 
 [reports/validation.md](reports/validation.md) checks the model three ways (`python -m src.validation`):
 
 - **M/M/1:** reduced to one station with Poisson arrivals and exponential service (rho = 0.8), 30 replications put the closed-form L = 4 and W = 40 min inside their 95% confidence intervals (L 3.86 to 4.14, W 38.62 to 41.29).
-- **Little's Law:** at 42 aircraft per month, mean WIP equals throughput x lead time (9.3 and 9.3 panels). At 47 the gap is -9.8% because WIP keeps growing in a line that cannot keep up.
-- **Warm-up:** a Welch plot over 50 replications of an empty line at 42 aircraft shows WIP levelling off only after about four quarters, because S3 runs close to full utilization. Every run discards a 12-month warm-up.
+- **Little's Law:** at 42 aircraft per month, mean WIP equals throughput x lead time (5.8 and 5.8 panels). At 47 the gap is -8.5% because WIP keeps growing in a line that cannot keep up.
+- **Warm-up:** a Welch plot over 50 replications of an empty line at 42 aircraft shows WIP reaching its long-run level within the first months. Every run discards a 12-month warm-up, a conservative margin.
 
 ### Scenarios at 47 aircraft per month
 
@@ -93,14 +93,14 @@ The current line keeps up with 42 aircraft per month but runs at its limit: S3 i
 
 | Scenario | Throughput (panels/month) | Gain over A | Lead time (working days) |
 |---|---|---|---|
-| A Base (current line) | 169.2 ± 0.4 | – | 38.2 |
-| B Rebalanced (RPW) | 182.5 ± 0.3 | +13.3 | 12.1 |
-| C Extra buffer before the bottleneck (+5) | 169.0 ± 0.4 | -0.2 | 38.4 |
-| D Standard work (task SD -30%) | 169.2 ± 0.3 | +0.0 | 37.9 |
-| E TPM/SMED at the bottleneck (MTTR -40%) | 171.5 ± 0.3 | +2.3 | 33.3 |
-| F Rebalanced + TPM/SMED (B + E) | 183.3 ± 0.4 | +14.1 | 10.5 |
+| A Base (current line) | 171.7 ± 0.3 | – | 33.4 |
+| B Rebalanced (RPW) | 187.1 ± 0.3 | +15.5 | 3.1 |
+| C Extra buffer before the bottleneck (+5) | 171.6 ± 0.4 | -0.1 | 33.0 |
+| D Standard work (task SD -30%) | 171.6 ± 0.4 | -0.0 | 33.5 |
+| E TPM/SMED at the bottleneck (MTTR -40%) | 174.2 ± 0.4 | +2.5 | 28.3 |
+| F Rebalanced + TPM/SMED (B + E) | 187.9 ± 0.2 | +16.2 | 1.6 |
 
-Only rebalancing moves throughput materially. An extra buffer (C) and lower variability (D) change nothing measurable, because S3 is never starved or blocked: its own work content is the constraint. Shorter repairs at S3 (E) add about 2 panels a month. Even rebalancing combined with shorter repairs (F) stays about 5 panels short of the 188 demand, so the 47-aircraft rate needs more capacity than these interventions give.
+Only rebalancing moves throughput materially. An extra buffer (C) and lower variability (D) change nothing measurable, because S3 is never blocked and almost never starved: its own work content is the constraint. Shorter repairs at S3 (E) add about 3 panels a month. Rebalancing alone (B) comes within 0.9 panels of the 188 demand and cuts lead time from 33 to 3 working days; rebalancing combined with shorter repairs (F) is the only scenario that reaches the demand. Kits are released at the demand rate, so throughput cannot exceed 188: a scenario meets the demand when the upper end of its interval reaches it.
 
 ### Cost per additional unit
 
@@ -108,21 +108,21 @@ Only rebalancing moves throughput materially. An extra buffer (C) and lower vari
 
 | Scenario | Monthly cost (USD) | Extra panels/month | Cost per additional panel |
 |---|---|---|---|
-| B Rebalanced (RPW) | 2,500 | +13.3 | US$ 187 |
-| F Rebalanced + TPM/SMED | 5,458 | +14.1 | US$ 387 |
-| E TPM/SMED at S3 | 2,958 | +2.3 | US$ 1,313 |
+| B Rebalanced (RPW) | 2,500 | +15.5 | US$ 161 |
+| F Rebalanced + TPM/SMED | 5,458 | +16.2 | US$ 336 |
+| E TPM/SMED at S3 | 2,958 | +2.5 | US$ 1,179 |
 | C Extra buffer | 625 | no measurable gain | – |
 | D Standard work | 3,667 | no measurable gain | – |
 
-Rebalancing is the cheapest panel by far. Adding TPM/SMED on top of it (F over B) costs US$ 3,873 per extra panel, roughly 20 times more, for under one more panel a month. The buffer and standard work spend money without a measurable gain at this bottleneck.
+Rebalancing is the cheapest panel by far. Adding TPM/SMED on top of it (F over B) costs US$ 3,901 per extra panel, roughly 24 times more, for 0.8 more panels a month, the ones that close the last gap to the demand. The buffer and standard work spend money without a measurable gain at this bottleneck.
 
 ## Limitations
 
 - **Fictional line.** Tasks, times, failure and rework rates, inventory counts and staffing are illustrative values written for this project ([data/README.md](data/README.md)). They show the method; they do not describe any real company's line. Only the aircraft rates are public.
 - **One calibration.** S3 MTBF was raised from 900 to 1,200 minutes after the first pilot so that the current line meets the 42-aircraft demand, the starting point the business question assumes.
 - **Model simplifications.** Rework is assumed to fix the defect at the first attempt, failures are time-based with exponential times, there are no material shortages from suppliers, and time outside shifts is not simulated.
-- **Slow warm-up.** At 42 aircraft S3 runs close to full utilization, so the model needs a 12-month warm-up and WIP varies widely between replications.
-- **Little's Law at 47 aircraft** does not close (gap -9.8%) because that line is not stable: WIP keeps growing within the measured year.
+- **Model correction.** Versions before the rework routing fix sent a reworked panel back through every station after its defect instead of straight to the S5 retest, which overloaded S3. Results in the v0.1 release came from that version; every report here comes from the corrected model. The S3 MTBF calibration and the 12-month warm-up were chosen with the earlier version and kept.
+- **Little's Law at 47 aircraft** does not close (gap -8.5%) because that line is not stable: WIP keeps growing within the measured year.
 
 ## How to run
 

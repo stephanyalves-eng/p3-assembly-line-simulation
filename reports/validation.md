@@ -19,10 +19,10 @@ Current line at 42 aircraft per month, started empty, 50 replications of 24 mont
 
 | Quarter | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 |
 |---|---|---|---|---|---|---|---|---|
-| Mean WIP | 6.8 | 7.9 | 8.3 | 9.7 | 10.2 | 9.5 | 9.2 | 9.5 |
-| Standard error | 0.2 | 0.3 | 0.4 | 0.5 | 0.7 | 0.7 | 0.6 | 0.6 |
+| Mean WIP | 5.8 | 6.0 | 5.9 | 6.0 | 6.0 | 5.8 | 6.2 | 6.1 |
+| Standard error | 0.1 | 0.2 | 0.1 | 0.1 | 0.1 | 0.1 | 0.2 | 0.2 |
 
-Chosen warm-up: **12 months** (252 working days), discarded from every run. The line starts empty and WIP climbs steeply in the first quarter, then keeps rising more slowly until about the fourth quarter; from there the quarterly means stay within about two standard errors of each other. The approach to steady state is slow because S3 runs close to full utilization at this rate.
+Chosen warm-up: **12 months** (252 working days), discarded from every run. The line starts empty and WIP reaches its long-run level within the first months; after that the quarterly means stay within a few standard errors of each other. The 12 months are a conservative margin, chosen when an earlier version of the model (with a rework routing error, since fixed) showed a much slower approach to steady state.
 
 ## Little's Law on the line
 
@@ -30,7 +30,7 @@ WIP against throughput x lead time from the same runs (10 replications, 12 month
 
 | Aircraft per month | Mean WIP | Throughput x lead time | Relative gap |
 |---|---|---|---|
-| 42 | 9.3 | 9.3 | 0.0% |
-| 47 | 342.5 | 308.8 | -9.8% |
+| 42 | 5.8 | 5.8 | 0.0% |
+| 47 | 294.5 | 269.5 | -8.5% |
 
 At 47 aircraft the line cannot keep up, so WIP keeps growing during the run; the gap there comes from panels still in the line at the end of the window, which count in WIP but not in the lead times of finished panels.

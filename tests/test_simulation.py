@@ -127,3 +127,17 @@ def test_readme_quotes_the_pilot_figures():
         assert line in readme
     s3_busy_42 = next(x for x in report.splitlines() if x.startswith("| S3 |")).split("|")[2]
     assert f"busy {s3_busy_42.strip()}" in readme
+
+
+def test_a_reworked_unit_skips_the_stations_between_its_defect_and_the_retest():
+    # Defects come only from S1. After the S1 repeat the unit goes straight to the S3
+    # retest, so the bottleneck S2 (10 min) sees each unit once: throughput 1/10 per min.
+    # Sending it back through S2 would cut throughput to 1/12.
+    r = simulate(
+        config(
+            [station("S1", 4, rework=0.2), station("S2", 10), station("S3", 4)],
+            release=8,
+            run=200_000,
+        )
+    )
+    assert r.throughput_per_min == pytest.approx(1 / 10, rel=0.01)

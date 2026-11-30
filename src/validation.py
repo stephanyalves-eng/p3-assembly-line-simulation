@@ -228,11 +228,11 @@ def render_markdown(v: dict) -> str:
             f"| Standard error | {quarter_ses} |",
             "",
             f"Chosen warm-up: **{w['warmup_months']} months** ({w['warmup_days']:g} working "
-            "days), discarded from every run. The line starts empty and WIP climbs steeply in "
-            "the first quarter, then keeps rising more slowly until about the fourth quarter; "
-            "from there the quarterly means stay within about two standard errors of each "
-            "other. The approach to steady state is slow because S3 runs close to full "
-            "utilization at this rate.",
+            "days), discarded from every run. The line starts empty and WIP reaches its "
+            "long-run level within the first months; after that the quarterly means stay "
+            "within a few standard errors of each other. The 12 months are a conservative "
+            "margin, chosen when an earlier version of the model (with a rework routing error, "
+            "since fixed) showed a much slower approach to steady state.",
             "",
             "## Little's Law on the line",
             "",
@@ -266,7 +266,7 @@ def main() -> None:
         w["moving_average"],
         w["warmup_days"],
         FIGURE_PATH,
-        title=f"From an empty line, WIP takes about {w['warmup_months']} months to level off",
+        title="From an empty line, WIP reaches its long-run level within the first months",
         eyebrow="Warm-up · Welch's method · 42 aircraft per month",
         source=f"P3 simulation model, {w['replications']} replications, "
         f"{w['window_days']}-day moving average",
