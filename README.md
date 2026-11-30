@@ -85,6 +85,23 @@ The current line keeps up with 42 aircraft per month but runs at its limit: S3 i
 - **Little's Law:** at 42 aircraft per month, mean WIP equals throughput x lead time (9.3 and 9.3 panels). At 47 the gap is -9.8% because WIP keeps growing in a line that cannot keep up.
 - **Warm-up:** a Welch plot over 50 replications of an empty line at 42 aircraft shows WIP levelling off only after about four quarters, because S3 runs close to full utilization. Every run discards a 12-month warm-up.
 
+### Scenarios at 47 aircraft per month
+
+[reports/scenarios.md](reports/scenarios.md) compares six scenarios (`python -m src.scenarios`, 30 replications each, the same seeds in every scenario, 95% intervals):
+
+![Throughput by scenario](reports/figures/scenarios_throughput.png)
+
+| Scenario | Throughput (panels/month) | Gain over A | Lead time (working days) |
+|---|---|---|---|
+| A Base (current line) | 169.2 ± 0.4 | – | 38.2 |
+| B Rebalanced (RPW) | 182.5 ± 0.3 | +13.3 | 12.1 |
+| C Extra buffer before the bottleneck (+5) | 169.0 ± 0.4 | -0.2 | 38.4 |
+| D Standard work (task SD -30%) | 169.2 ± 0.3 | +0.0 | 37.9 |
+| E TPM/SMED at the bottleneck (MTTR -40%) | 171.5 ± 0.3 | +2.3 | 33.3 |
+| F Rebalanced + TPM/SMED (B + E) | 183.3 ± 0.4 | +14.1 | 10.5 |
+
+Only rebalancing moves throughput materially. An extra buffer (C) and lower variability (D) change nothing measurable, because S3 is never starved or blocked: its own work content is the constraint. Shorter repairs at S3 (E) add about 2 panels a month. Even rebalancing combined with shorter repairs (F) stays about 5 panels short of the 188 demand, so the 47-aircraft rate needs more capacity than these interventions give.
+
 ## Limitations
 
 - **Fictional line.** Tasks, times, failure and rework rates, inventory counts and staffing are illustrative values written for this project ([data/README.md](data/README.md)). They show the method; they do not describe any real company's line. Only the aircraft rates are public.

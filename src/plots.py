@@ -131,3 +131,40 @@ def welch_chart(
         ],
     )
     return finish(fig, title, path, eyebrow, source)
+
+
+def scenario_chart(
+    scenarios: list[dict],
+    demand: float,
+    path: Path,
+    title: str,
+    eyebrow: str,
+    source: str,
+) -> Path:
+    """Mean throughput with its 95% CI per scenario (square node + whisker), the demand as a
+    target line. The best scenario is highlighted, the base is context, the rest are sage."""
+    best = max(scenarios, key=lambda s: s["throughput_mean"])["key"]
+    fig, ax = plt.subplots(figsize=(8.4, 0.5 * len(scenarios) + 1.4 + HEADER_IN + FOOTER_IN))
+    labels = [f"{s['key']}  {s['name']}" for s in scenarios][::-1]
+    for y, s in enumerate(scenarios[::-1]):
+        color = SERIES_1 if s["key"] == best else CONTEXT if s["key"] == "A" else SERIES_2
+        m, h = s["throughput_mean"], s["throughput_half_width"]
+        ax.plot([m - h, m + h], [y, y], color=color, linewidth=2, solid_capstyle="butt")
+        ax.scatter([m], [y], color=color, marker="s", s=48, zorder=3, linewidth=0)
+        ax.text(m + h + 0.4, y, f"{m:.1f}", va="center", fontfamily=MONO, fontsize=8,
+                color=TEXT_SECONDARY)  # fmt: skip
+    ax.axvline(demand, color=TEXT, linewidth=1, linestyle=(0, (3, 3)))
+    ax.text(demand, len(scenarios) - 0.4, f" demand {demand:g}", fontfamily=MONO, fontsize=7.5,
+            color=TEXT, va="bottom", ha="right")  # fmt: skip
+    ax.set_yticks(range(len(scenarios)), labels)
+    lo = min(s["throughput_mean"] - s["throughput_half_width"] for s in scenarios)
+    ax.set_xlim(lo - 3, demand + 3)
+    ax.set_ylim(-0.6, len(scenarios) - 0.1)
+    axis_titles(ax, x="Panels completed per month")
+    style_axes(ax)
+    ax.grid(False)
+    ax.grid(True, axis="x", color=GRID, linewidth=1)
+    for label in ax.get_yticklabels():
+        label.set_fontfamily(SANS)
+        label.set_color(TEXT)
+    return finish(fig, title, path, eyebrow, source)
