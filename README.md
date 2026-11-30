@@ -47,14 +47,22 @@ These figures use mean task times only; failures, rework and variability come in
 
 ### Base simulation model
 
-`src/simulation.py` is a SimPy model of the line. Task times are lognormal, a kit is released every takt, buffers are finite (6, 10, 3 and 4 panels, the VSM counts) and block the upstream station when full. Failures and repairs are exponential on operating time, and defects found at S5 go back to the station that caused them before a full retest. The clock counts working minutes only. A pilot run ([reports/simulation_pilot.md](reports/simulation_pilot.md), 5 replications, 12 months each after 1 month of warm-up) gives:
+`src/simulation.py` is a SimPy model of the line. Task times are lognormal, a kit is released every takt, buffers are finite (6, 10, 3 and 4 panels, the VSM counts) and block the upstream station when full. Failures and repairs are exponential on operating time, and defects found at S5 go back to the station that caused them before a full retest. The clock counts working minutes only. A pilot run ([reports/simulation_pilot.md](reports/simulation_pilot.md), 5 replications, 12 months each after 12 months of warm-up) gives:
 
 | Measure | 42 aircraft (demand 168) | 47 aircraft (demand 188) |
 |---|---|---|
-| Throughput, mean (panels/month) | 167.7 | 169.4 |
-| Lead time, mean (working days) | 1.1 | 15.5 |
+| Throughput, mean (panels/month) | 168.1 | 169.0 |
+| Lead time, mean (working days) | 1.4 | 38.5 |
 
-The current line keeps up with 42 aircraft per month but runs at its limit: S3 is busy 95.5% of the time. At 47 it falls short of 188 and the kit queue keeps growing. S3 MTBF was set at 1,200 minutes after a first pilot at 900 minutes left the line short of 168 even at 42 aircraft.
+The current line keeps up with 42 aircraft per month but runs at its limit: S3 is busy 95.9% of the time. At 47 it falls short of 188 and the kit queue keeps growing. S3 MTBF was set at 1,200 minutes after a first pilot at 900 minutes left the line short of 168 even at 42 aircraft.
+
+### Validation
+
+[reports/validation.md](reports/validation.md) checks the model three ways (`python -m src.validation`):
+
+- **M/M/1:** reduced to one station with Poisson arrivals and exponential service (rho = 0.8), 30 replications put the closed-form L = 4 and W = 40 min inside their 95% confidence intervals (L 3.86 to 4.14, W 38.62 to 41.29).
+- **Little's Law:** at 42 aircraft per month, mean WIP equals throughput x lead time (9.3 and 9.3 panels). At 47 the gap is -9.8% because WIP keeps growing in a line that cannot keep up.
+- **Warm-up:** a Welch plot over 50 replications of an empty line at 42 aircraft shows WIP levelling off only after about four quarters, because S3 runs close to full utilization. Every run discards a 12-month warm-up.
 
 ## Limitations
 

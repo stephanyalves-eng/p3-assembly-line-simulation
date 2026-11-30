@@ -104,7 +104,7 @@ def test_config_from_the_committed_line():
     assert cfg.release_interval == pytest.approx(112.5)
     assert cfg.buffer_capacities == (6, 10, 3, 4)
     assert sum(m for m, _ in cfg.stations[2].tasks) == 104
-    assert cfg.warmup_min == 18_900
+    assert cfg.warmup_min == 12 * 18_900
     assert cfg.run_min == 12 * 18_900
 
 
