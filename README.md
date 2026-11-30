@@ -102,6 +102,20 @@ The current line keeps up with 42 aircraft per month but runs at its limit: S3 i
 
 Only rebalancing moves throughput materially. An extra buffer (C) and lower variability (D) change nothing measurable, because S3 is never starved or blocked: its own work content is the constraint. Shorter repairs at S3 (E) add about 2 panels a month. Even rebalancing combined with shorter repairs (F) stays about 5 panels short of the 188 demand, so the 47-aircraft rate needs more capacity than these interventions give.
 
+### Cost per additional unit
+
+[reports/costs.md](reports/costs.md) divides each intervention's monthly cost (illustrative costs in [data/intervention_costs.yaml](data/intervention_costs.yaml), one-time investments spread over 24 months) by the extra panels it delivers per month over the base:
+
+| Scenario | Monthly cost (USD) | Extra panels/month | Cost per additional panel |
+|---|---|---|---|
+| B Rebalanced (RPW) | 2,500 | +13.3 | US$ 187 |
+| F Rebalanced + TPM/SMED | 5,458 | +14.1 | US$ 387 |
+| E TPM/SMED at S3 | 2,958 | +2.3 | US$ 1,313 |
+| C Extra buffer | 625 | no measurable gain | – |
+| D Standard work | 3,667 | no measurable gain | – |
+
+Rebalancing is the cheapest panel by far. Adding TPM/SMED on top of it (F over B) costs US$ 3,873 per extra panel, roughly 20 times more, for under one more panel a month. The buffer and standard work spend money without a measurable gain at this bottleneck.
+
 ## Limitations
 
 - **Fictional line.** Tasks, times, failure and rework rates, inventory counts and staffing are illustrative values written for this project ([data/README.md](data/README.md)). They show the method; they do not describe any real company's line. Only the aircraft rates are public.

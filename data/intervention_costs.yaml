@@ -1,0 +1,27 @@
+# Intervention costs for the scenarios in src/scenarios.py.
+#
+# ILLUSTRATIVE DATA: order-of-magnitude estimates written for this portfolio project, not
+# quotes. Currency: USD. One-time investments are spread over the amortization period;
+# recurring costs are per month. Scenario A (the current line) has no intervention cost.
+
+amortization_months: 24
+
+interventions:
+  B:
+    one_time: 60000
+    monthly: 0
+    covers: Industrial engineering study, re-layout of the 5 stations, tooling moves, operator training
+  C:
+    one_time: 15000
+    monthly: 0
+    covers: Racks and carts for 5 more panels in front of S3, floor space
+  D:
+    one_time: 40000
+    monthly: 2000
+    covers: Time studies, standard work instructions, training; monthly standard work audits
+  E:
+    one_time: 35000
+    monthly: 1500
+    covers: Quick-change tooling for the S3 crimp press, spare parts kit, maintenance training; monthly spare parts
+  F:
+    combines: [B, E]
