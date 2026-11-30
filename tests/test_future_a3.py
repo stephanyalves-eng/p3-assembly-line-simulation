@@ -79,3 +79,26 @@ def test_deliverables_exist(name):
 def test_readme_shows_the_a3_image_linked_to_the_pdf():
     assert "[![One-page A3" in README.read_text(encoding="utf-8")
     assert "(reports/figures/A3.png)](reports/A3.pdf)" in README.read_text(encoding="utf-8")
+
+
+def test_svg_polygons_reads_absolute_move_line_close_paths():
+    from src.a3 import svg_polygons
+
+    svg = '<svg><path fill="#0B302B" d="M0 0L10 0L10 10ZM2 2L3 2L3 3Z"/></svg>'
+    assert svg_polygons(svg) == [
+        ("#0B302B", [[(0, 0), (10, 0), (10, 10)], [(2, 2), (3, 2), (3, 3)]])
+    ]
+
+
+def test_svg_polygons_rejects_curves():
+    from src.a3 import svg_polygons
+
+    with pytest.raises(ValueError):
+        svg_polygons('<svg><path fill="#000" d="M0 0C1 1 2 2 3 3Z"/></svg>')
+
+
+def test_brand_mark_is_the_light_version_of_the_design_system():
+    from src.a3 import MARK_PATH, svg_polygons
+
+    fills = [fill for fill, _ in svg_polygons(MARK_PATH.read_text(encoding="utf-8"))]
+    assert fills == ["#0B302B", "#A56B45"]  # forest 900 and copper accent
