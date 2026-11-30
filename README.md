@@ -117,7 +117,7 @@ Only rebalancing moves throughput materially. An extra buffer (C) and lower vari
 | C Extra buffer | 625 | no measurable gain | – |
 | D Standard work | 3,667 | no measurable gain | – |
 
-\1 The cheapest way to make the full 188 is rebalancing plus 1.4 hours of overtime a month (US$ 173 per extra panel); a sixth station costs US$ 755 because it adds two operators for less than one panel beyond B.
+Rebalancing is the cheapest panel by far. Adding TPM/SMED on top of it (F over B) costs US$ 3,901 per extra panel, roughly 24 times more, for 0.8 more panels a month, the ones that close the last gap to the demand. The buffer and standard work spend money without a measurable gain at this bottleneck. The cheapest way to make the full 188 is rebalancing plus 1.4 hours of overtime a month (US$ 173 per extra panel); a sixth station costs US$ 755 because it adds two operators for less than one panel beyond B.
 
 ### OEE and the Theory of Constraints
 
