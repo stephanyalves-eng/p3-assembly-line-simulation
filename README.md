@@ -27,6 +27,10 @@ Can a subassembly line support the move from 42 to 47 aircraft per month, and wh
 
 The current line cannot make 47 aircraft a month: simulated at that rate it delivers 171.7 panels against a demand of 188, because its bottleneck S3 needs 104 minutes per panel against a 100.5-minute takt. An extra buffer and standard work add nothing measurable. Rebalancing the work (Ranked Positional Weight) reaches 187.1 panels for US$ 161 per extra panel, and adding shorter repairs on the crimping work (scenario F) reaches the demand (187.9 ± 0.2) for US$ 336 per extra panel, against US$ 755 for a sixth station. Releasing kits at the bottleneck's pace first cuts lead time from 33.4 to 2.2 working days at almost no cost. The A3 recommends scenario F.
 
+[![One-page A3: ramp-up from 42 to 47 aircraft per month](reports/figures/A3.png)](reports/A3.pdf)
+
+*The one-page A3 (click for the PDF). Its text is in [reports/A3.md](reports/A3.md).*
+
 ## Data
 
 The line is fictional and illustrative: an electrical distribution panel, 4 per aircraft, so demand rises from 168 to 188 panels per month when the aircraft rate goes from 42 to 47 (the public anchor). [data/line_definition.yaml](data/line_definition.yaml) holds 25 tasks with times and precedence, and 5 stations with MTBF, MTTR and rework rates; sources and assumptions are in [data/README.md](data/README.md).

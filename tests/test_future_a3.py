@@ -71,6 +71,11 @@ def test_readme_quotes_the_future_state():
     assert f"{future.va_ratio:.1%}" in readme
 
 
-@pytest.mark.parametrize("name", ["A3.md", "A3.pdf", "vsm_future.md"])
+@pytest.mark.parametrize("name", ["A3.md", "A3.pdf", "vsm_future.md", "figures/A3.png"])
 def test_deliverables_exist(name):
     assert (Path(__file__).resolve().parents[1] / "reports" / name).exists()
+
+
+def test_readme_shows_the_a3_image_linked_to_the_pdf():
+    assert "[![One-page A3" in README.read_text(encoding="utf-8")
+    assert "(reports/figures/A3.png)](reports/A3.pdf)" in README.read_text(encoding="utf-8")
