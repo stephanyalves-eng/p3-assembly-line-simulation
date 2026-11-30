@@ -170,3 +170,28 @@ def scenario_chart(
         label.set_fontfamily(SANS)
         label.set_color(TEXT)
     return finish(fig, title, path, eyebrow, source)
+
+
+def loss_pareto_chart(
+    losses: list[tuple[str, float]], path: Path, title: str, eyebrow: str, source: str
+) -> Path:
+    """Horizontal Pareto of loss minutes per month, largest at the top; the largest loss is
+    highlighted, the rest are sage. Minutes and share are written next to each bar."""
+    total = sum(m for _, m in losses)
+    rows = losses[::-1]
+    fig, ax = plt.subplots(figsize=(8.4, 0.5 * len(rows) + 1.2 + HEADER_IN + FOOTER_IN))
+    colors = [SERIES_1 if i == len(rows) - 1 else SERIES_2 for i in range(len(rows))]
+    ax.barh([label for label, _ in rows], [m for _, m in rows], color=colors, height=0.6)
+    peak = max(m for _, m in rows)
+    for y, (_, m) in enumerate(rows):
+        ax.text(m + peak * 0.015, y, f"{m:,.0f} min  ·  {m / total:.0%}", va="center",
+                fontfamily=MONO, fontsize=8, color=TEXT_SECONDARY)  # fmt: skip
+    ax.set_xlim(0, peak * 1.35)
+    axis_titles(ax, x="Minutes per month")
+    style_axes(ax)
+    ax.grid(False)
+    ax.grid(True, axis="x", color=GRID, linewidth=1)
+    for label in ax.get_yticklabels():
+        label.set_fontfamily(SANS)
+        label.set_color(TEXT)
+    return finish(fig, title, path, eyebrow, source)

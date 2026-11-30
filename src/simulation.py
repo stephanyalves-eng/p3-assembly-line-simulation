@@ -61,6 +61,8 @@ class SimResult:
     rework_fraction: float
     station_states: dict[str, dict[str, float]] = field(compare=True)
     wip_trace: tuple[float, ...] = ()  # time-average WIP per trace bin, from time 0
+    # Per station, passes finished inside the window: all passes and rework passes.
+    station_counts: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def throughput_per_month(self, minutes_per_month: float) -> float:
         return self.throughput_per_min * minutes_per_month
@@ -111,6 +113,7 @@ class _Line:
             st.id: dict.fromkeys(("busy", "down", "blocked", "starved"), 0.0) for st in cfg.stations
         }
         self.current = {st.id: ("starved", 0.0) for st in cfg.stations}
+        self.counts = {st.id: {"processed": 0, "rework": 0} for st in cfg.stations}
         self.lead_times: list[float] = []
         self.reworked = 0
         self.wip = 0
@@ -191,6 +194,9 @@ class _Line:
                     yield self.env.timeout(self.rng.exponential(spec.mttr_min))
                     ttf = self.rng.exponential(spec.mtbf_min)
 
+            if self.window.start <= self.env.now <= self.window.end:
+                self.counts[spec.id]["processed"] += 1
+                self.counts[spec.id]["rework"] += is_rework
             if last:
                 yield from self._inspect(unit)
             elif is_rework:  # back on the rework cart: next defective station, then retest
@@ -245,6 +251,7 @@ def simulate(cfg: SimConfig) -> SimResult:
         rework_fraction=line.reworked / done if done else math.nan,
         station_states=fractions,
         wip_trace=tuple(line.trace / cfg.trace_bin_min) if line.trace is not None else (),
+        station_counts=line.counts,
     )
 
 

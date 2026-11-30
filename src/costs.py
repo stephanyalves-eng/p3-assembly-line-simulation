@@ -51,8 +51,17 @@ def cost_per_additional_unit(monthly: float, gain: float, gain_half_width: float
     return monthly / gain
 
 
+def overtime_hours(demand: float, throughput: float, hours_per_month: float) -> float:
+    """Extra line hours a month for a line making `throughput` in `hours_per_month` to
+    reach `demand`, at the same hourly rate."""
+    return max(0.0, demand / (throughput / hours_per_month) - hours_per_month)
+
+
 def cost_table(scenarios: dict, path: Path | str = COSTS_PATH) -> dict:
-    months = _load(path)["amortization_months"]
+    from src.line import load_line
+
+    raw = _load(path)
+    months = raw["amortization_months"]
     costs = intervention_costs(path)
     rows = []
     for s in scenarios["scenarios"]:
@@ -72,6 +81,31 @@ def cost_table(scenarios: dict, path: Path | str = COSTS_PATH) -> dict:
                 if s["key"] == "A"
                 else cost_per_additional_unit(m, s["gain_vs_a"], s["gain_half_width"]),
                 "shortfall": scenarios["demand"] - s["throughput_mean"],
+            }
+        )
+    ot = raw.get("overtime")
+    if ot:
+        by_key = {r["key"]: r for r in rows}
+        base, a = by_key[ot["on_scenario"]], by_key["A"]
+        src = next(s for s in scenarios["scenarios"] if s["key"] == ot["on_scenario"])
+        hours = load_line().available_minutes_per_month() / 60
+        extra_h = overtime_hours(scenarios["demand"], base["throughput"], hours)
+        ot_cost = extra_h * len(src["stations"]) * ot["rate_per_operator_hour"]
+        m = base["monthly_cost"] + ot_cost
+        gain = scenarios["demand"] - a["throughput"]
+        rows.append(
+            {
+                "key": f"{base['key']}+OT",
+                "name": f"Rebalanced + overtime ({extra_h:.1f} h/month)",
+                "one_time": base["one_time"],
+                "monthly": base["monthly"] + ot_cost,
+                "monthly_cost": m,
+                "gain": gain,
+                "gain_half_width": a.get("gain_half_width", 0.0),
+                "throughput": float(scenarios["demand"]),
+                "cost_per_unit": m / gain,
+                "shortfall": 0.0,
+                "overtime_hours": extra_h,
             }
         )
     ranked = sorted(
@@ -100,7 +134,13 @@ def render_markdown(t: dict) -> str:
     rows = [
         f"| {r['key']} | {r['name']} | {r['one_time']:,.0f} | {r['monthly']:,.0f} | "
         f"{r['monthly_cost']:,.0f} | "
-        + ("–" if r["key"] == "A" else f"{r['gain']:+.1f} ± {r['gain_half_width']:.1f}")
+        + (
+            "–"
+            if r["key"] == "A"
+            else f"{r['gain']:+.1f} (to demand)"
+            if r["key"].endswith("+OT")
+            else f"{r['gain']:+.1f} ± {r['gain_half_width']:.1f}"
+        )
         + f" | {cpu(r)} | {r['shortfall']:.1f} |"
         for r in t["rows"]
     ]
@@ -123,6 +163,11 @@ def render_markdown(t: dict) -> str:
             f"Short of {t['demand']} (panels/month) |",
             "|---|---|---|---|---|---|---|---|",
             *rows,
+            "",
+            "The overtime row runs the rebalanced line B for the extra hours it needs to make "
+            "the demand at its simulated hourly rate (an estimate, not a simulation run), "
+            "paying every operator on the line at the overtime rate; its gain is the full gap "
+            "between A and the demand.",
             "",
             f"Adding E on top of B (scenario F over B) costs "
             f"US$ {t['incremental_f_over_b']:,.0f} per extra panel a month.",

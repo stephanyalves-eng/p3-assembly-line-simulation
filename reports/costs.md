@@ -7,10 +7,14 @@ Monthly cost = one-time investment / 24 months + recurring monthly cost. Cost pe
 | Scenario | Intervention | One-time (USD) | Recurring (USD/month) | Monthly cost (USD) | Extra panels/month | Cost per additional panel | Short of 188 (panels/month) |
 |---|---|---|---|---|---|---|---|
 | B | Rebalanced (RPW) | 60,000 | 0 | 2,500 | +15.5 ± 0.5 | US$ 161 | 0.9 |
+| B+OT | Rebalanced + overtime (1.4 h/month) | 60,000 | 324 | 2,824 | +16.3 (to demand) | US$ 173 | 0.0 |
 | F | Rebalanced + TPM/SMED (B + E) | 95,000 | 1,500 | 5,458 | +16.2 ± 0.4 | US$ 336 | 0.1 |
+| G | Six stations (RPW at 82 min) | 80,000 | 9,000 | 12,333 | +16.3 ± 0.3 | US$ 755 | 0.0 |
 | E | TPM/SMED at the bottleneck (MTTR -40%) | 35,000 | 1,500 | 2,958 | +2.5 ± 0.4 | US$ 1,179 | 13.8 |
 | A | Base (current line) | 0 | 0 | 0 | – | – | 16.3 |
 | C | Extra buffer before the bottleneck (+5) | 15,000 | 0 | 625 | -0.1 ± 0.5 | no measurable gain | 16.4 |
 | D | Standard work (task SD -30%) | 40,000 | 2,000 | 3,667 | -0.0 ± 0.5 | no measurable gain | 16.4 |
+
+The overtime row runs the rebalanced line B for the extra hours it needs to make the demand at its simulated hourly rate (an estimate, not a simulation run), paying every operator on the line at the overtime rate; its gain is the full gap between A and the demand.
 
 Adding E on top of B (scenario F over B) costs US$ 3,901 per extra panel a month.
