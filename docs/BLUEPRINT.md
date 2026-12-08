@@ -14,9 +14,9 @@ Can a subassembly line support the move from 42 to 47 aircraft per month, and wh
 
 | In scope | Out of scope |
 |---|---|
-| One fictional subassembly line with ~25 tasks | Boeing data beyond the public rate figures |
+| One fictional subassembly line with 25 tasks | Boeing data beyond the public rate figures |
 | Takt, line balancing (RPW), discrete-event simulation in SimPy | Supplier delays upstream of the line |
-| 5 scenarios with replications and confidence intervals | Labor scheduling and overtime rules in detail |
+| 7 scenarios with replications and confidence intervals | Labor scheduling and overtime rules in detail |
 | OEE and Theory of Constraints on the bottleneck, VSM current and future, A3 | Real cost data (costs are fictional and stated) |
 
 ## 3. KPIs and acceptance
@@ -35,8 +35,9 @@ Can a subassembly line support the move from 42 to 47 aircraft per month, and wh
 | Source | What it provides | Access | Use |
 |---|---|---|---|
 | [Boeing 10-Q Q2 2026 (SEC EDGAR)](https://www.sec.gov/Archives/edgar/data/0000012927/000162828026050038/ba-20260630.htm) | 737 rate transition 42 → 47 per month | Public filing | Demand anchor only |
-| Fictional line definition | ~25 tasks with mean, standard deviation and precedence; MTBF, MTTR and rework rate per station | `data/line_definition.yaml` | Committed, documented |
-| Fictional costs | Cost of each intervention | `data/intervention_costs.yaml` | Committed, documented |
+| Fictional line definition | 25 tasks with mean, standard deviation and precedence; MTBF, MTTR and rework rate per station | `data/line_definition.yaml` | Committed, MIT licensed with the repository |
+| Fictional VSM inputs | Inventory, staffing and information flow | `data/vsm_current.yaml`, `data/vsm_future.yaml` | Committed, MIT licensed with the repository |
+| Fictional costs | Cost of each intervention | `data/intervention_costs.yaml` | Committed, MIT licensed with the repository |
 
 **Working-time assumption to confirm in #2:** 21 working days, 2 shifts of 7.5 net hours, so 315 hours per month. Takt is then about 112 minutes per unit at 168 units and about 100 minutes per unit at 188 units.
 
@@ -61,13 +62,13 @@ Each station is a SimPy resource with stochastic task times, failures drawn from
 
 | Stage | Issues | Method | Output |
 |---|---|---|---|
-| Line data | #2 | ~25 tasks with times and precedence; MTBF, MTTR and rework rate per station | `data/line_definition.yaml` |
+| Line data | #2 | 25 tasks with times and precedence; MTBF, MTTR and rework rate per station | `data/line_definition.yaml` |
 | Current-state VSM | #3 | VSM with lead time and value-added ratio (Mermaid in the README or draw.io) | `reports/vsm_current` |
 | Takt and balancing | #4 | Takt at 42 and 47 per month; theoretical minimum stations; Ranked Positional Weight heuristic; balance efficiency and smoothness index, current vs. proposed | `src/balancing.py` |
 | Base simulation | #5 | SimPy model: stations, finite buffers, failures and repairs, rework loop, shifts | `src/simulation.py` |
 | Validation | #6 | Little's Law (WIP = throughput × lead time) and an M/M/1 case against its closed-form solution | Validation notebook, tests |
 | v0.1 | #7 | VSM, balancing and validated base model | v0.1 release |
-| Scenarios | #8 | A base; B rebalanced; C extra buffer before the bottleneck; D 30% less variability (standard work); E 40% lower MTTR (TPM, SMED); throughput with 95% CI | Scenario table |
+| Scenarios | #8 | A base; B rebalanced; C extra buffer; D lower task variability; E lower MTTR; F combines B and E; G adds a sixth station; throughput with 95% CI | Scenario table |
 | Cost comparison | #9 | Fictional cost of each intervention divided by extra units per month | Ranked scenarios |
 | OEE and bottleneck | #10 | OEE per station from the simulation; loss Pareto; 5 focusing steps of TOC on the bottleneck | OEE chart |
 | Future state | #11 | Future-state VSM and a 1-page A3 with the recommendation | `reports/A3.pdf` |
@@ -79,12 +80,17 @@ Each station is a SimPy resource with stochastic task times, failures drawn from
 data/
   line_definition.yaml         # tasks, times, precedence, MTBF, MTTR, rework
   intervention_costs.yaml
+  vsm_current.yaml
+  vsm_future.yaml
 src/
   takt.py
   balancing.py                 # RPW heuristic, efficiency, smoothness index
   simulation.py                # SimPy model
-  scenarios.py                 # A to E, replications, confidence intervals
+  scenarios.py                 # A to G, replications, confidence intervals
   oee.py
+  costs.py
+  vsm.py
+  validation.py
 notebooks/
   01_balancing.ipynb
   02_validation.ipynb

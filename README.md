@@ -3,6 +3,8 @@
 ![Assembly line simulation for rate ramp-up](docs/media/banner-github-1280x640.png)
 
 Technical design and backlog map: [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
+System setup and data flow: [docs/TECHNICAL_GUIDE.md](docs/TECHNICAL_GUIDE.md).
+Analysis narrative: [docs/CASE_STUDY.md](docs/CASE_STUDY.md).
 
 **Status: v1.0.** Case study: [docs/CASE_STUDY.md](docs/CASE_STUDY.md). One-page A3: [reports/A3.pdf](reports/A3.pdf).
 
@@ -158,12 +160,22 @@ The one-page A3 ([reports/A3.pdf](reports/A3.pdf), text in [reports/A3.md](repor
 
 ## How to run
 
+**Prerequisites**
+
+- Python 3.11 or newer. Python 3.12 is used by CI.
+- `pip` for dependency installation.
+- Optional: IBM Plex fonts for PDF generation by `src.a3`.
+- No API keys or environment variables are required for the simulation, reports, tests, or notebooks.
+- The optional ElevenLabs narration workflow requires `ELEVENLABS_API_KEY`; it is separate from the core analysis. See [docs/media/video/source/README.md](docs/media/video/source/README.md).
+
 ```bash
 python -m venv .venv
 source .venv/Scripts/activate   # Windows Git Bash; use .venv/bin/activate on macOS/Linux
 pip install -r requirements.txt
 nbstripout --install            # once per clone: strips notebook outputs on commit
 ```
+
+Core dependencies are PyYAML, SimPy, NumPy, SciPy, pandas, DuckDB, Matplotlib, ReportLab, and pypdfium2.
 
 Reproduce the reports (each script rewrites its file in `reports/`):
 
@@ -188,7 +200,17 @@ ruff format .
 pytest
 ```
 
+CI runs the same checks with `ruff format --check .` and Python 3.12.
+
 ## How AI was used
 
 - **Claude (Claude Code)** proposed the illustrative line data and the VSM inputs, wrote the SimPy model, the balancing and validation code, the tests and the first draft of this README, and checked every number in it against the generated reports (the tests fail if they drift apart).
 - **I** approved the line data, the VSM inputs and value-added classification, the modelling choices (task time distribution, push release, buffer sizes, failure and rework logic), the S3 MTBF calibration and the 12-month warm-up, the scenario definitions, the intervention costs, the OEE definition, the future-state inventories and the A3 recommendation (scenario F), and reviewed and merged every change through a pull request.
+
+## Detailed documentation
+
+- [Technical guide](docs/TECHNICAL_GUIDE.md): prerequisites, execution paths, repository layout, architecture, data flow, deterministic behavior, and validation.
+- [Blueprint](docs/BLUEPRINT.md): problem, scope, planned deliverables, design, and backlog mapping.
+- [Case study](docs/CASE_STUDY.md): result narrative and human recommendation.
+- [Data documentation](data/README.md): sources, synthetic distinctions, assumptions, and transformations.
+- [Report index](reports/): generated VSM, balancing, simulation, validation, scenario, cost, OEE, and A3 outputs.
