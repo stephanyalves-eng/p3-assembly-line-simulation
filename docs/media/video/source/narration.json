@@ -1,0 +1,96 @@
+{
+  "title": "Assembly Line Simulation | Signal & Structure",
+  "voice_note": "Each scene is one narration take (narration/scene_<id>.mp3 with character timings); each cue is one subtitle. 'caption' overrides the subtitle text. 'hold' adds seconds at the end of a scene.",
+  "scenes": [
+    {
+      "id": "problem",
+      "cues": [
+        {
+          "id": "01",
+          "text": "A public Boeing filing has the 737 moving from forty-two to forty-seven a month.",
+          "caption": "A public Boeing filing has the 737 moving from 42 to 47 a month."
+        },
+        {
+          "id": "02",
+          "text": "A fictional panel line must go from one sixty-eight to one eighty-eight panels.",
+          "caption": "A fictional panel line must go from 168 to 188 panels."
+        },
+        {
+          "id": "03",
+          "text": "Which fix closes that gap most cheaply?"
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "cues": [
+        {
+          "id": "04",
+          "text": "On illustrative line data, a SimPy model with failures and rework is checked against queueing theory."
+        }
+      ]
+    },
+    {
+      "id": "bottleneck",
+      "cues": [
+        {
+          "id": "05",
+          "text": "At forty-seven, takt is a hundred point five minutes. Station S3 needs a hundred four.",
+          "caption": "At 47, takt is 100.5 minutes. Station S3 needs 104."
+        },
+        {
+          "id": "06",
+          "text": "The line makes one seventy-one point seven panels a month.",
+          "caption": "The line makes 171.7 panels a month."
+        },
+        {
+          "id": "07",
+          "text": "Breakdowns and rework explain only ten of the sixteen missing panels."
+        }
+      ]
+    },
+    {
+      "id": "scenarios",
+      "cues": [
+        {
+          "id": "08",
+          "text": "In seven scenarios, an extra buffer and standard work add nothing measurable."
+        },
+        {
+          "id": "09",
+          "text": "Rebalancing reaches one eighty-seven point one, at a hundred sixty-one dollars per extra panel.",
+          "caption": "Rebalancing reaches 187.1, at US$ 161 per extra panel."
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "cues": [
+        {
+          "id": "10",
+          "text": "The A3 recommends adding shorter repairs: three hundred thirty-six dollars per panel to meet demand, against seven fifty-five for a sixth station.",
+          "caption": "The A3 recommends adding shorter repairs: US$ 336 per panel to meet demand, against US$ 755 for a sixth station."
+        },
+        {
+          "id": "11",
+          "text": "First, releasing kits at the bottleneck's pace cuts lead time from thirty-three days to two.",
+          "caption": "First, releasing kits at the bottleneck's pace cuts lead time from 33 days to 2."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "cues": [
+        {
+          "id": "12",
+          "text": "Assembly Line Simulation. Signal and Structure.",
+          "caption": "Assembly Line Simulation. Signal & Structure."
+        },
+        {
+          "id": "13",
+          "text": "The line is fictional. Only the aircraft rates are public."
+        }
+      ]
+    }
+  ]
+}
