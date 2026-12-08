@@ -192,4 +192,3 @@ pytest
 
 - **Claude (Claude Code)** proposed the illustrative line data and the VSM inputs, wrote the SimPy model, the balancing and validation code, the tests and the first draft of this README, and checked every number in it against the generated reports (the tests fail if they drift apart).
 - **I** approved the line data, the VSM inputs and value-added classification, the modelling choices (task time distribution, push release, buffer sizes, failure and rework logic), the S3 MTBF calibration and the 12-month warm-up, the scenario definitions, the intervention costs, the OEE definition, the future-state inventories and the A3 recommendation (scenario F), and reviewed and merged every change through a pull request.
-\g<0>
